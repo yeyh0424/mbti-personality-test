@@ -3,9 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="description" content="90 题五维度 MBTI 人格测试 · 中英双语 · 纯本地计分不上传数据 | 90-question five-dimension MBTI test, bilingual, fully local scoring">
+<meta name="description" content="90 题五维度 MBTI 人格测试 · 9 正 9 反平衡计分 · 作答一致性检查 · 中英双语 · 纯本地计分不上传数据 | 90-question five-dimension MBTI test, balanced keying, consistency check, bilingual, fully local scoring">
 <meta property="og:title" content="MBTI 人格测试 · 90 题五维度">
-<meta property="og:description" content="90 题 · 五维度 · 中英双语 · 本地计分不上传数据。90 questions, five dimensions, bilingual, fully local.">
+<meta property="og:description" content="90 题 · 五维度 · 平衡计分 + 一致性检查 · 中英双语 · 本地计分不上传数据。90 questions, five dimensions, balanced keying, bilingual, fully local.">
 <meta property="og:url" content="https://mbti.zzurvanaes.info/">
 <meta property="og:type" content="website">
 <meta name="theme-color" content="#070c1a">
@@ -91,6 +91,12 @@ h2.sec::before{content:"";width:4px;height:16px;border-radius:2px;background:lin
 .badges{margin:14px 0 22px}
 .hero .btn{margin:5px 6px}
 .privacy{margin-top:20px;font-size:12px;color:var(--sub)}
+.instr{margin-top:20px;text-align:left;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:14px 18px;font-size:13px;color:var(--sub)}
+.instr b{color:var(--ink);font-size:13px}
+.instr ol{margin:8px 0 0 18px;line-height:1.9}
+.quality .qline{display:flex;align-items:center;gap:10px;font-size:14px;margin-bottom:8px}
+.quality .qline b{font-family:Consolas,monospace;font-size:20px;color:var(--acc)}
+.qwarn{margin:10px 0;padding:10px 14px;border:1px solid var(--warn);border-radius:10px;color:var(--warn);font-size:13px;line-height:1.7}
 .lastresult{margin-top:16px;font-size:13px;color:var(--sub)}
 .lastresult b{color:var(--acc);font-family:Consolas,monospace;font-size:15px}
 
@@ -201,107 +207,113 @@ const DIMS = [
     zhDesc:'身份维度：自信稳定 vs 敏感自省', enDesc:'Identity: self-assured vs self-conscious' },
 ];
 const PER_DIM = 18;                 // 每维度题数
+const BANK_V = 2;                   // 题库版本（v2：6 facet×3 题、9 正 9 反平衡计分、行为化题面、效度指标）
 const MAX_ABS = PER_DIM * 2;        // 单维度最大绝对分 36
 const WEAK_BAND = 5;                // pct 距 50 不足 5 → 倾向不明显
+/* 平局惯例：官方 MBTI 在恰好 50% 时默认取 I/N/F/P；AT 无官方惯例，取 A（坚定）为默认 */
+const TIE_NEG = {EI:true,SN:true,TF:true,JP:true,AT:false};
 
-/* ---------- 题库：d=维度序号 dir=方向 zh/en=双语题干 ---------- */
-/* 每维度 10 正向 + 8 反向，防惯性作答 */
+/* ---------- 题库 v2：d=维度序号 dir=方向 f=facet（子面） zh/en=双语题干 ---------- */
+/* 标准化设计：每维度 6 个 facet × 3 题 = 18 题；9 正向 + 9 反向平衡计分（balanced keying，
+ * 惯性全选同一档 → 各维度恰好 50%，完全中和默认同意偏差）；
+ * 题面行为化/单义化，剔除跨维度污染（如 EI 题不涉焦虑、JP 题不涉烦躁）与社会赞许性表述；
+ * 每个 facet 内含一对同主题正反配对题，供作答一致性指数（validity）使用。 */
 const Q = [
-/* —— EI 外向/内向（同意→E）—— */
-{d:0,dir:+1,zh:'在聚会上，我常主动认识新朋友。',en:'At parties, I often introduce myself to new people.'},
-{d:0,dir:+1,zh:'独处太久会让我觉得无聊，想找人聊聊。',en:'Being alone too long makes me restless; I want company.'},
-{d:0,dir:+1,zh:'我更喜欢先把想法说出来，再慢慢想清楚。',en:'I prefer to talk ideas out before fully thinking them through.'},
-{d:0,dir:+1,zh:'热闹的环境让我更有精神。',en:'Lively environments energize me.'},
-{d:0,dir:-1,zh:'我倾向于先安静观察，再决定要不要加入。',en:'I tend to observe quietly before deciding whether to join in.'},
-{d:0,dir:-1,zh:'周末我更想宅在家，而不是出门社交。',en:'On weekends I would rather stay in than go out socializing.'},
-{d:0,dir:+1,zh:'我很容易和陌生人打开话匣子。',en:'I strike up conversations with strangers easily.'},
-{d:0,dir:-1,zh:'连续社交一整天后，我需要独处来恢复精力。',en:'After a full day of socializing, I need alone time to recharge.'},
-{d:0,dir:+1,zh:'团队讨论时我常常是发言最多的那个。',en:'In group discussions I am often the one talking most.'},
-{d:0,dir:-1,zh:'接到陌生来电我会尽量不接，改发消息。',en:'I avoid answering unknown calls and prefer texting instead.'},
-{d:0,dir:+1,zh:'我喜欢成为众人关注的焦点。',en:'I enjoy being the center of attention.'},
-{d:0,dir:-1,zh:'我的朋友圈不大，但每段关系都很深。',en:'My circle is small, but each relationship runs deep.'},
-{d:0,dir:+1,zh:'遇到问题我的第一反应是找人商量。',en:'My first instinct with a problem is to talk it over with someone.'},
-{d:0,dir:-1,zh:'在会议上长时间发言让我疲惫不堪。',en:'Speaking up in long meetings drains me.'},
-{d:0,dir:+1,zh:'我经常是聚会或活动的组织者。',en:'I am often the one organizing gatherings or activities.'},
-{d:0,dir:-1,zh:'在人群中我更愿意当倾听者。',en:'In a crowd I would rather be the listener.'},
-{d:0,dir:+1,zh:'认识新朋友让我兴奋而不是紧张。',en:'Meeting new people excites me rather than making me nervous.'},
-{d:0,dir:-1,zh:'我需要很多不被打扰的私人时间。',en:'I need plenty of uninterrupted private time.'},
-/* —— SN 实感/直觉（同意→S）—— */
-{d:1,dir:+1,zh:'我更相信亲眼所见的事实，而不是推测。',en:'I trust observable facts more than speculation.'},
-{d:1,dir:+1,zh:'学新东西时我喜欢从具体步骤开始。',en:'I like learning new things through concrete steps.'},
-{d:1,dir:-1,zh:'我经常思考事物背后的隐喻和可能性。',en:'I often think about hidden meanings and possibilities.'},
-{d:1,dir:+1,zh:'描述事情时我注重细节和准确性。',en:'I focus on details and accuracy when describing things.'},
-{d:1,dir:+1,zh:'我更喜欢成熟可靠的方法，而不是新奇尝试。',en:'I prefer proven methods over novel experiments.'},
-{d:1,dir:-1,zh:'我的思绪经常从一个念头跳到很远的地方。',en:'My mind often leaps far from one idea to another.'},
-{d:1,dir:+1,zh:'比起「将来可能怎样」，我更关心「现在实际怎样」。',en:'I care more about what is than what could be.'},
-{d:1,dir:-1,zh:'我喜欢讨论抽象的概念和理论。',en:'I enjoy discussing abstract concepts and theories.'},
-{d:1,dir:+1,zh:'动手实践比空想让我更有收获。',en:'Hands-on practice teaches me more than daydreaming.'},
-{d:1,dir:-1,zh:'我常设想各种「如果……会怎样」的场景。',en:'I often imagine "what if" scenarios.'},
-{d:1,dir:+1,zh:'我记得住具体的数字、日期和细节。',en:'I remember specific numbers, dates and details.'},
-{d:1,dir:-1,zh:'常规重复的工作让我很快失去兴趣。',en:'Routine, repetitive work bores me quickly.'},
-{d:1,dir:+1,zh:'我做事讲究按部就班、脚踏实地。',en:'I work step by step, keeping my feet on the ground.'},
-{d:1,dir:-1,zh:'比起说明书，我更想先摸索整体思路。',en:'I would rather grasp the big picture than read the manual first.'},
-{d:1,dir:+1,zh:'我留意周围环境的具体变化。',en:'I notice concrete changes in my surroundings.'},
-{d:1,dir:-1,zh:'未来愿景比当下琐事更吸引我。',en:'Future visions attract me more than present chores.'},
-{d:1,dir:+1,zh:'别人说我务实、靠谱。',en:'People describe me as practical and dependable.'},
-{d:1,dir:-1,zh:'别人说我想象力丰富、点子多。',en:'People describe me as imaginative and full of ideas.'},
-/* —— TF 思考/情感（同意→T）—— */
-{d:2,dir:+1,zh:'做决定时我先分析利弊，再考虑感受。',en:'I analyze pros and cons before feelings when deciding.'},
-{d:2,dir:+1,zh:'我认为公平比照顾个别人的情绪更重要。',en:'Fairness matters more to me than sparing individual feelings.'},
-{d:2,dir:-1,zh:'朋友诉苦时，我先共情安慰，而不是急着给方案。',en:'When friends vent, I empathize first rather than rushing to solutions.'},
-{d:2,dir:+1,zh:'我能坦然指出别人逻辑上的漏洞。',en:'I can point out flaws in others\' logic without hesitation.'},
-{d:2,dir:+1,zh:'争论时我对事不对人。',en:'In arguments I focus on the issue, not the person.'},
-{d:2,dir:-1,zh:'我很容易察觉到房间里的情绪气氛。',en:'I easily pick up the emotional mood in a room.'},
-{d:2,dir:+1,zh:'被批评时我先看批评是否有道理，而不是先难过。',en:'When criticized, I first check whether it is valid rather than feeling hurt.'},
-{d:2,dir:-1,zh:'做选择时我常问「这符合我的价值观吗」。',en:'I often ask "does this align with my values?" when choosing.'},
-{d:2,dir:-1,zh:'我认为善意的谎言常常是必要的。',en:'I think white lies are often necessary.'},
-{d:2,dir:+1,zh:'评价方案时我更看重效率与逻辑一致性。',en:'I value efficiency and logical consistency when judging plans.'},
-{d:2,dir:+1,zh:'别人说我理性、冷静。',en:'People describe me as rational and cool-headed.'},
-{d:2,dir:-1,zh:'别人说我体贴、有人情味。',en:'People describe me as considerate and warm.'},
-{d:2,dir:+1,zh:'团队起冲突时我优先弄清谁对谁错。',en:'In team conflicts I first work out who is right.'},
-{d:2,dir:-1,zh:'团队起冲突时我优先修复关系。',en:'In team conflicts I first repair relationships.'},
-{d:2,dir:+1,zh:'我能不带情绪地做出艰难决定。',en:'I can make tough decisions without being swayed by emotion.'},
-{d:2,dir:-1,zh:'看电影或听故事时我很容易被感动。',en:'Movies or stories move me easily.'},
-{d:2,dir:+1,zh:'我欣赏直接、坦率的反馈。',en:'I appreciate blunt, candid feedback.'},
-{d:2,dir:-1,zh:'我说话前会先斟酌对方听了会不会受伤。',en:'I weigh whether my words might hurt before speaking.'},
-/* —— JP 判断/感知（同意→J）—— */
-{d:3,dir:+1,zh:'我喜欢提前列好计划再行动。',en:'I like making a plan before acting.'},
-{d:3,dir:+1,zh:'事情定下来后我不喜欢临时改动。',en:'I dislike last-minute changes once things are settled.'},
-{d:3,dir:-1,zh:'我常拖到截止前才爆发式完成。',en:'I often surge to finish right before the deadline.'},
-{d:3,dir:+1,zh:'我的桌面和文件通常整理得井井有条。',en:'My desk and files are usually well organized.'},
-{d:3,dir:-1,zh:'旅行时我喜欢随性而行，不做详细攻略。',en:'I like traveling spontaneously without detailed itineraries.'},
-{d:3,dir:+1,zh:'完成任务打勾的瞬间让我特别满足。',en:'Ticking off finished tasks feels deeply satisfying.'},
-{d:3,dir:-1,zh:'我更喜欢保持选项开放，而不是过早定死。',en:'I prefer keeping options open rather than deciding early.'},
-{d:3,dir:+1,zh:'我习惯今日事今日毕。',en:'I make a habit of finishing today\'s work today.'},
-{d:3,dir:+1,zh:'计划被打乱会让我明显烦躁。',en:'Disrupted plans visibly irritate me.'},
-{d:3,dir:-1,zh:'我在灵活应变的环境里反而发挥更好。',en:'I perform better in flexible, improvisational settings.'},
-{d:3,dir:+1,zh:'我做决定很快，定了就不纠结。',en:'I decide quickly and do not second-guess.'},
-{d:3,dir:-1,zh:'我经常同时开好几个坑，随缘推进。',en:'I juggle several open projects and progress as inspiration strikes.'},
-{d:3,dir:+1,zh:'出门前我会确认清单：钥匙、手机、行程。',en:'Before leaving I check a list: keys, phone, schedule.'},
-{d:3,dir:-1,zh:'规则和流程对我来说更多是参考而非约束。',en:'Rules and procedures feel more like suggestions than constraints.'},
-{d:3,dir:+1,zh:'我喜欢有明确的截止日期和里程碑。',en:'I like clear deadlines and milestones.'},
-{d:3,dir:-1,zh:'我常凭当下的心情决定做什么。',en:'I often decide what to do based on my mood in the moment.'},
-{d:3,dir:+1,zh:'别人说我自律、有条理。',en:'People describe me as disciplined and organized.'},
-{d:3,dir:-1,zh:'别人说我随性、适应力强。',en:'People describe me as easygoing and adaptable.'},
-/* —— AT 坚定/易虑（同意→A）—— */
-{d:4,dir:+1,zh:'我很少怀疑自己做过的重要决定。',en:'I rarely doubt the important decisions I have made.'},
-{d:4,dir:+1,zh:'犯错后我能很快翻篇，不反复自责。',en:'I move on quickly after mistakes instead of blaming myself.'},
-{d:4,dir:-1,zh:'我常担心别人对我评价不好。',en:'I often worry about others judging me negatively.'},
-{d:4,dir:+1,zh:'压力之下我依然能保持稳定发挥。',en:'I stay steady under pressure.'},
-{d:4,dir:-1,zh:'我容易因为小事陷入焦虑。',en:'Small things easily trigger anxiety in me.'},
-{d:4,dir:+1,zh:'我对自己的能力和价值有稳定的信心。',en:'I have steady confidence in my abilities and worth.'},
-{d:4,dir:-1,zh:'睡前我常回放白天说错的话。',en:'At bedtime I replay things I said wrong during the day.'},
-{d:4,dir:+1,zh:'别人的批评很少动摇我对自己的看法。',en:'Criticism rarely shakes my view of myself.'},
-{d:4,dir:-1,zh:'我经常觉得自己还不够好。',en:'I frequently feel I am not good enough.'},
-{d:4,dir:+1,zh:'面对不确定性我能坦然接受。',en:'I accept uncertainty calmly.'},
-{d:4,dir:-1,zh:'我很难对自己满意，总想再改进。',en:'I am hard to satisfy with myself and always want to improve further.'},
-{d:4,dir:+1,zh:'遇到挫折我相信自己能扛过去。',en:'When setbacks hit, I trust I can get through them.'},
-{d:4,dir:-1,zh:'我会反复检查已完成的工作，生怕出错。',en:'I re-check finished work repeatedly, fearing mistakes.'},
-{d:4,dir:+1,zh:'我情绪起伏不大，心态总体平和。',en:'My moods are stable and generally calm.'},
-{d:4,dir:-1,zh:'一点小失误就可能毁掉我一整天的心情。',en:'A tiny slip can ruin my whole day\'s mood.'},
-{d:4,dir:+1,zh:'我不太在意自己是否给别人留下完美印象。',en:'I do not much care about leaving a perfect impression.'},
-{d:4,dir:-1,zh:'我经常拿自己和别人比较并感到落差。',en:'I often compare myself with others and feel I fall short.'},
-{d:4,dir:+1,zh:'即使结果不理想，我也能认可自己的努力。',en:'Even with poor results, I can acknowledge my own effort.'},
+/* —— EI 外向/内向（同意→E）：social 群居 / talk 表达 / initiate 主动 / energy 能量 / center 焦点 / breadth 广度 —— */
+{d:0,dir:+1,f:'social',zh:'在聚会中，我通常会在好几拨人之间走动聊天。',en:'At gatherings I usually circulate among several groups rather than staying with one.'},
+{d:0,dir:+1,f:'social',zh:'连续几天独自做事后，我会主动约人见面。',en:'After a few days of working alone, I actively arrange to meet people.'},
+{d:0,dir:-1,f:'social',zh:'空闲的晚上，我宁愿安静待着也不参加聚会。',en:'Given a free evening, I pick a quiet night in over a group get-together.'},
+{d:0,dir:+1,f:'talk',zh:'我常边说边想，在讲述中把想法理清楚。',en:'I often think out loud, working out my ideas as I speak.'},
+{d:0,dir:-1,f:'talk',zh:'开口之前，我通常已在心里把要说的话演练过。',en:'I usually rehearse sentences in my head before saying them.'},
+{d:0,dir:-1,f:'talk',zh:'讨论时我要等观点完全成形才发言。',en:'In discussions I speak only once my view is fully formed.'},
+{d:0,dir:+1,f:'initiate',zh:'到了新场合，我会先做自我介绍。',en:'In new settings I introduce myself first.'},
+{d:0,dir:+1,f:'initiate',zh:'我会和不熟的人随口聊上几句。',en:'I strike up small talk with people I barely know.'},
+{d:0,dir:-1,f:'initiate',zh:'我习惯等别人先开口，才加入交谈。',en:'I wait for others to approach me before a conversation starts.'},
+{d:0,dir:+1,f:'energy',zh:'一整天频繁与人打交道后，我反而更有精神。',en:'A day full of interactions leaves me more energized than drained.'},
+{d:0,dir:-1,f:'energy',zh:'长时间社交之后，我需要独处来恢复精力。',en:'After hours of socializing I need solo time to recover.'},
+{d:0,dir:-1,f:'energy',zh:'参加完热闹的活动，我会给自己安排安静时间。',en:'I schedule quiet time after social events.'},
+{d:0,dir:+1,f:'center',zh:'我喜欢给一桌人讲事情或讲故事。',en:'I enjoy telling stories to a whole table of people.'},
+{d:0,dir:+1,f:'center',zh:'需要有人上台发言时，我会主动举手。',en:'I volunteer to present or speak in front of a group.'},
+{d:0,dir:-1,f:'center',zh:'集体活动里我更喜欢待在不起眼的位置。',en:'In group activities I prefer a background role.'},
+{d:0,dir:+1,f:'breadth',zh:'我和许多泛泛之交也保持往来。',en:'I keep in touch with a wide circle of acquaintances.'},
+{d:0,dir:-1,f:'breadth',zh:'我的社交时间主要留给一两位挚友。',en:'I invest most of my social time in one or two close friends.'},
+{d:0,dir:-1,f:'breadth',zh:'比起群聊，我更喜欢一对一深谈。',en:'I prefer deep one-on-one talks over group chatter.'},
+/* —— SN 实感/直觉（同意→S）：facts 证据 / learn 学习 / time 时向 / detail 细节 / method 方法 / imagine 想象 —— */
+{d:1,dir:+1,f:'facts',zh:'判断一个说法时，我首先要求数据或证据。',en:'When judging a claim, I first ask for data or evidence.'},
+{d:1,dir:+1,f:'facts',zh:'比起预感，我更相信能亲自核实的信息。',en:'I trust what I can verify myself over hunches.'},
+{d:1,dir:-1,f:'facts',zh:'证据还没齐，我也常凭直觉先行动。',en:'I often act on a hunch before the evidence is in.'},
+{d:1,dir:+1,f:'learn',zh:'学新东西时，我从现成的例子入手。',en:'When learning something new I start with worked examples.'},
+{d:1,dir:-1,f:'learn',zh:'我会先弄清背后的原理，再管具体细节。',en:'I look for the underlying theory before touching the details.'},
+{d:1,dir:-1,f:'learn',zh:'比起记住步骤，我更想弄清事物间的联系。',en:'I would rather explore how things connect than memorize steps.'},
+{d:1,dir:+1,f:'time',zh:'我的注意力放在今天要处理的事情上。',en:'My attention goes to what needs handling today.'},
+{d:1,dir:+1,f:'time',zh:'我定的目标用现有资源就能够到。',en:'I set goals reachable with the resources I have now.'},
+{d:1,dir:-1,f:'time',zh:'我设想未来场景的时间比处理眼前事务还多。',en:'I spend more time imagining future scenarios than on present tasks.'},
+{d:1,dir:+1,f:'detail',zh:'我能复述对话里的原话和具体数字。',en:'I recall conversations with exact wording and numbers.'},
+{d:1,dir:-1,f:'detail',zh:'我记得住谈话大意，却很少记得原话。',en:'I remember the gist of conversations, rarely the exact words.'},
+{d:1,dir:-1,f:'detail',zh:'我先注意到主题和模式，才注意到细节。',en:'I notice themes and patterns before specifics.'},
+{d:1,dir:+1,f:'method',zh:'我沿用以前验证过的方法做事。',en:'I stick with methods that have worked before.'},
+{d:1,dir:+1,f:'method',zh:'组装东西时我按说明书一步步来。',en:'I follow instructions step by step when assembling things.'},
+{d:1,dir:-1,f:'method',zh:'即使有成熟做法，我也想试试没人试过的路子。',en:'I try untested approaches even when a proven one exists.'},
+{d:1,dir:+1,f:'imagine',zh:'我的白日梦多半是关于实际要做的事。',en:'My daydreams are mostly about concrete things I will actually do.'},
+{d:1,dir:-1,f:'imagine',zh:'我的思绪常飘进各种「如果……会怎样」。',en:'My mind often wanders into "what if" scenarios.'},
+{d:1,dir:-1,f:'imagine',zh:'我喜欢把不相干领域的想法连在一起。',en:'I enjoy connecting ideas across unrelated fields.'},
+/* —— TF 思考/情感（同意→T）：analyze 分析 / fair 公平 / critique 坦率 / detach 抽离 / empathy 共情 / harmony 冲突 —— */
+{d:2,dir:+1,f:'analyze',zh:'做重要决定前，我会把利弊列出来比较。',en:'I list pros and cons before big decisions.'},
+{d:2,dir:+1,f:'analyze',zh:'接受一个结论前，我先检查推理是否成立。',en:'I check whether the reasoning holds before accepting a conclusion.'},
+{d:2,dir:-1,f:'analyze',zh:'分析和直觉冲突时，我跟着直觉走。',en:'When analysis and gut feeling clash, I follow my gut.'},
+{d:2,dir:+1,f:'fair',zh:'同一条规则我照样用在朋友身上。',en:'I apply the same rule to everyone, including friends.'},
+{d:2,dir:-1,f:'fair',zh:'亲近的人有需要时，我会为对方破例。',en:'I bend rules when someone close needs an exception.'},
+{d:2,dir:-1,f:'fair',zh:'比起统一规定，我更考虑每个人的具体处境。',en:'I weigh individual circumstances more than the uniform rule.'},
+{d:2,dir:+1,f:'critique',zh:'方案有错我会指出来，哪怕作者就在场。',en:'I point out errors in a proposal even with the author present.'},
+{d:2,dir:+1,f:'critique',zh:'给反馈时我直说，不绕弯子。',en:'I give feedback directly rather than softening it.'},
+{d:2,dir:-1,f:'critique',zh:'为了不伤和气，我会咽下有道理的批评。',en:'I hold back valid criticism to avoid awkwardness.'},
+{d:2,dir:+1,f:'detach',zh:'激烈争论中，我盯住论点本身。',en:'In heated debates I stay focused on the argument itself.'},
+{d:2,dir:-1,f:'detach',zh:'做决定时，我会先设身处地体会每个人的感受。',en:'When deciding, I first put myself in each person\'s shoes.'},
+{d:2,dir:-1,f:'detach',zh:'当事人的情绪状态会影响我的决定。',en:'The mood of the people involved weighs into my decisions.'},
+{d:2,dir:+1,f:'empathy',zh:'朋友讲述难题时，我的第一反应是给解法。',en:'When a friend describes a problem, my first reply is a solution.'},
+{d:2,dir:+1,f:'empathy',zh:'我按结果评方案，而不是按大家的感受。',en:'I judge a plan by its results, not by how people feel about it.'},
+{d:2,dir:-1,f:'empathy',zh:'有人难过时，我先陪对方消化情绪，再谈办法。',en:'When someone is upset, I sit with their feelings before offering fixes.'},
+{d:2,dir:+1,f:'harmony',zh:'团队争执时，我先弄清事实上谁对谁错。',en:'In team disputes I first establish what is factually correct.'},
+{d:2,dir:-1,f:'harmony',zh:'团队争执时，我先让气氛恢复到能继续合作。',en:'In team disputes I first restore a workable atmosphere.'},
+{d:2,dir:-1,f:'harmony',zh:'我会调整措辞，避免让在场的人觉得被攻击。',en:'I adjust my wording so nobody feels attacked.'},
+/* —— JP 判断/感知（同意→J）：plan 计划 / closure 定案 / order 条理 / deadline 截止 / change 变更 / flex 灵活 —— */
+{d:3,dir:+1,f:'plan',zh:'新的一周开始前，我会先排好大致安排。',en:'I map out the week ahead before it starts.'},
+{d:3,dir:+1,f:'plan',zh:'旅行前我会订好逐日行程。',en:'I book trips with a day-by-day itinerary.'},
+{d:3,dir:-1,f:'plan',zh:'每天做什么，我等到当天再决定。',en:'I decide what to do each day when it begins.'},
+{d:3,dir:+1,f:'closure',zh:'决定迟迟悬着不定，我会不自在。',en:'I feel uneasy leaving decisions open for long.'},
+{d:3,dir:-1,f:'closure',zh:'我尽量把选择留到最后一刻再定。',en:'I keep options open until the last possible moment.'},
+{d:3,dir:-1,f:'closure',zh:'已定的事出现新可能，我会推翻重来。',en:'I revisit settled decisions when new possibilities appear.'},
+{d:3,dir:+1,f:'order',zh:'我的文件和桌面有一套固定的整理系统。',en:'My files and workspace follow a consistent system.'},
+{d:3,dir:+1,f:'order',zh:'东西用完我会放回固定位置。',en:'I put things back in their designated place after use.'},
+{d:3,dir:-1,f:'order',zh:'纸张和标签页我会堆到不得不整理才动手。',en:'I let papers and tabs pile up until they force a cleanup.'},
+{d:3,dir:+1,f:'deadline',zh:'我通常提前不少完成任务。',en:'I finish tasks well before the deadline.'},
+{d:3,dir:-1,f:'deadline',zh:'我的大部分工作发生在截止前的冲刺里。',en:'Most of my work happens in the final rush before a deadline.'},
+{d:3,dir:-1,f:'deadline',zh:'任务要到截止临近，我才开始动手。',en:'I start assignments only when the deadline feels close.'},
+{d:3,dir:+1,f:'change',zh:'即使临时有更诱人的安排，我也按原定日程走。',en:'I stick to the agreed schedule even when a tempting alternative appears.'},
+{d:3,dir:+1,f:'change',zh:'我喜欢会议有议程和固定时段。',en:'I prefer agendas and fixed time slots for meetings.'},
+{d:3,dir:-1,f:'change',zh:'有更好的点子出现，我乐意把当天安排推倒重排。',en:'I happily reshuffle my day when something better comes up.'},
+{d:3,dir:+1,f:'flex',zh:'有清晰的里程碑和清单，我做事最顺。',en:'I work best with clear milestones and checklists.'},
+{d:3,dir:-1,f:'flex',zh:'能随兴趣切换任务时，我状态最好。',en:'I work best when I can switch tasks as interest strikes.'},
+{d:3,dir:-1,f:'flex',zh:'我把计划当初稿，而不是承诺。',en:'I treat plans as rough drafts rather than commitments.'},
+/* —— AT 坚定/易虑（同意→A）：confidence 自信 / ruminate 反刍 / pressure 抗压 / approval 评价 / perfect 完美 / mood 情绪 —— */
+{d:4,dir:+1,f:'confidence',zh:'不需要别人确认，我也信得过自己的判断。',en:'I trust my judgment even without outside confirmation.'},
+{d:4,dir:+1,f:'confidence',zh:'我预期自己着手的事最终能成。',en:'I expect the things I attempt to work out in the end.'},
+{d:4,dir:-1,f:'confidence',zh:'我常觉得自己不如身边的人能干。',en:'I often feel less capable than the people around me.'},
+{d:4,dir:+1,f:'ruminate',zh:'错误一旦补救完，我就不再想它。',en:'Once a mistake is fixed, I stop thinking about it.'},
+{d:4,dir:-1,f:'ruminate',zh:'尴尬的瞬间我会连想好几天。',en:'I replay awkward moments in my head for days.'},
+{d:4,dir:-1,f:'ruminate',zh:'睡前我会复盘当时该怎么说才好。',en:'I lie in bed reviewing what I should have said.'},
+{d:4,dir:+1,f:'pressure',zh:'关键场合我的发挥和平时的水平一致。',en:'My performance stays steady when the stakes are high.'},
+{d:4,dir:+1,f:'pressure',zh:'几个麻烦同时压过来，我仍能稳住。',en:'I stay calm when several problems hit at once.'},
+{d:4,dir:-1,f:'pressure',zh:'紧迫的期限会让我明显慌乱。',en:'Tight deadlines make me visibly flustered.'},
+{d:4,dir:+1,f:'approval',zh:'被夸或被冷落，我对自己的看法都不变。',en:'My view of myself stays the same whether I am praised or ignored.'},
+{d:4,dir:-1,f:'approval',zh:'社交结束后我会回想别人对我的反应。',en:'I review how people reacted to me after social events.'},
+{d:4,dir:-1,f:'approval',zh:'一句批评能占满我一整天的思绪。',en:'A single critical comment can occupy my thoughts all day.'},
+{d:4,dir:+1,f:'perfect',zh:'达到标准我就交差，不无限打磨。',en:'I submit work once it meets the standard instead of polishing endlessly.'},
+{d:4,dir:+1,f:'perfect',zh:'我能接受「够好了」然后翻篇。',en:'I can call something "good enough" and move on.'},
+{d:4,dir:-1,f:'perfect',zh:'做完的事我会反复检查，怕有漏网之错。',en:'I re-check finished work repeatedly, fearing a hidden mistake.'},
+{d:4,dir:+1,f:'mood',zh:'平常一周里我的情绪基本平稳。',en:'My mood stays level through an ordinary week.'},
+{d:4,dir:-1,f:'mood',zh:'小挫折能让我的心情坏上几个小时。',en:'Small setbacks can sour my mood for hours.'},
+{d:4,dir:-1,f:'mood',zh:'一天之内我的情绪会有明显起伏。',en:'My mood swings noticeably within a single day.'},
 ];
 Q.forEach((q,i)=>{ q.id=i; });
 
@@ -326,12 +338,41 @@ function scoreAnswers(answers){
     }
     /* pct = 首字母倾向百分比；未答题按中性计入分母，中途结果不虚高 */
     const pct=Math.round((sum+MAX_ABS)/(2*MAX_ABS)*1000)/10;
-    const letter=pct>=50?dim.pos:dim.neg;
+    const letter=pct===50?(TIE_NEG[dim.key]?dim.neg:dim.pos):(pct>50?dim.pos:dim.neg);
     dims[dim.key]={sum,pct,letter,weak:Math.abs(pct-50)<WEAK_BAND,answered:n,total:qs.length};
   }
   const core=dims.EI.letter+dims.SN.letter+dims.TF.letter+dims.JP.letter;
   const identity=dims.AT.letter;
   return {dims,core,identity,type:core+'-'+identity,answered,total:Q.length,complete:answered===Q.length};
+}
+
+/* ---------- 作答效度（纯函数）：一致性指数 + 惯性作答检测 ---------- */
+/* 每个 facet 取首正向×首反向组成同主题配对（6 facet×5 维=30 对）。
+ * 一致作答应满足 a正+a反≈6；偏差 |a+b-6| ∈[0,4]，一致性% = (1-平均偏差/4)×100。
+ * 惯性作答：已答≥半数且同一档位占比≥80% → 区分度不足警示（平衡计分下结果必为全 50%）。 */
+const CONSIST_PAIRS=(()=>{
+  const P=[];
+  for(let d=0;d<DIMS.length;d++){
+    const facets={};
+    Q.filter(q=>q.d===d).forEach(q=>{ (facets[q.f]=facets[q.f]||{pos:[],neg:[]})[q.dir===1?'pos':'neg'].push(q.id); });
+    Object.keys(facets).forEach(k=>{ const g=facets[k]; if(g.pos.length&&g.neg.length) P.push([g.pos[0],g.neg[0]]); });
+  }
+  return P;
+})();
+function validity(answers){
+  let dev=0,used=0;
+  for(const pair of CONSIST_PAIRS){
+    const a=answers[pair[0]],b=answers[pair[1]];
+    if(a>=1&&a<=5&&b>=1&&b<=5){ dev+=Math.abs(a+b-6); used++; }
+  }
+  const cons=used?Math.round((1-dev/(used*4))*100):null;
+  const cnt={}; let n=0;
+  Q.forEach(q=>{ const a=answers[q.id]; if(a>=1&&a<=5){ cnt[a]=(cnt[a]||0)+1; n++; } });
+  const top=n?Math.max.apply(null,Object.keys(cnt).map(k=>cnt[k])):0;
+  const topShare=n?Math.round(top/n*100):0;
+  const straight=n>=Q.length/2&&topShare>=80;
+  const level=cons==null?null:(cons>=75?'high':(cons>=50?'mid':'low'));
+  return {pairs:CONSIST_PAIRS.length,used,cons,straight,topShare,level};
 }
 
 /* ---------- 引擎自测（?selftest=1 或 Node 直调） ---------- */
@@ -340,9 +381,14 @@ function selfTest(){
   const ok=(name,cond)=>{ R.push((cond?'PASS':'FAIL')+'  '+name); cond?pass++:fail++; };
   ok('题库总数 90', Q.length===90);
   ok('5 维度各 18 题', DIMS.every((_,d)=>Q.filter(q=>q.d===d).length===18));
-  ok('每维度 10 正 8 反', DIMS.every((_,d)=>{
+  ok('每维度 9 正 9 反（平衡计分）', DIMS.every((_,d)=>{
     const qs=Q.filter(q=>q.d===d);
-    return qs.filter(q=>q.dir===1).length===10 && qs.filter(q=>q.dir===-1).length===8;
+    return qs.filter(q=>q.dir===1).length===9 && qs.filter(q=>q.dir===-1).length===9;
+  }));
+  ok('每维度 6 facet × 3 题', DIMS.every((_,d)=>{
+    const fs={}; Q.filter(q=>q.d===d).forEach(q=>fs[q.f]=(fs[q.f]||0)+1);
+    const ks=Object.keys(fs);
+    return ks.length===6&&ks.every(k=>fs[k]===3);
   }));
   ok('题干双语完整', Q.every(q=>q.zh&&q.en&&q.zh.length>3&&q.en.length>3));
   ok('dir 仅 ±1', Q.every(q=>q.dir===1||q.dir===-1));
@@ -356,17 +402,27 @@ function selfTest(){
   const allLo=scoreAnswers(extreme(false));
   ok('反方向极值 → INFP-T 0%', allLo.type==='INFP-T'&&allLo.dims.EI.pct===0);
   const uni5=scoreAnswers(fill(5));
-  ok('惯性全 5 不虚高（10正8反 → 55.6%）', uni5.dims.EI.pct===55.6&&uni5.type==='ESTJ-A');
+  ok('惯性全 5 被平衡计分中和（各维恰 50%）', DIMS.every(dm=>uni5.dims[dm.key].pct===50));
   const all3=scoreAnswers(fill(3));
   ok('全 3 → 各维度 50% 临界', DIMS.every(dm=>all3.dims[dm.key].pct===50&&all3.dims[dm.key].weak));
-  const rev=fill(3); rev[4]=5;
+  ok('平局取 I/N/F/P/A（官方惯例）', all3.type==='INFP-A'&&all3.dims.EI.letter==='I'&&all3.dims.SN.letter==='N'&&all3.dims.TF.letter==='F'&&all3.dims.JP.letter==='P'&&all3.dims.AT.letter==='A');
+  const firstNeg=Q.find(q=>q.d===0&&q.dir===-1).id, firstPos=Q.find(q=>q.d===0&&q.dir===1).id;
+  const rev=fill(3); rev[firstNeg]=5;
   ok('反向题拉低首字母倾向', scoreAnswers(rev).dims.EI.pct<50);
-  const fwd=fill(3); fwd[0]=5;
+  const fwd=fill(3); fwd[firstPos]=5;
   ok('正向题拉高首字母倾向', scoreAnswers(fwd).dims.EI.pct>50);
-  const part={0:5}; const pr=scoreAnswers(part);
+  const part={}; part[firstPos]=5; const pr=scoreAnswers(part);
   ok('部分作答 complete=false', pr.complete===false&&pr.answered===1);
   ok('未答维度保持 50%', pr.dims.SN.pct===50&&pr.dims.AT.pct===50);
-  ok('pct≥50 取首字母', scoreAnswers(fill(3)).dims.TF.letter==='T');
+  ok('一致性配对 30 对且同维反向', CONSIST_PAIRS.length===30&&CONSIST_PAIRS.every(p=>Q[p[0]].d===Q[p[1]].d&&Q[p[0]].dir===-Q[p[1]].dir));
+  const vHi=validity(extreme(true));
+  ok('方向一致作答 → 一致性 100% high', vHi.cons===100&&vHi.level==='high'&&vHi.used===30);
+  const vUni=validity(fill(5));
+  ok('全 5 → 惯性作答警示', vUni.straight===true&&vUni.topShare===100);
+  const contra=fill(3); CONSIST_PAIRS.forEach(p=>{contra[p[0]]=5;contra[p[1]]=5;});
+  const vBad=validity(contra);
+  ok('配对全矛盾 → 一致性 0% low', vBad.cons===0&&vBad.level==='low');
+  ok('空作答 → 一致性 null 不误报', validity({}).cons===null&&validity({}).straight===false);
   return {pass,fail,lines:R};
 }
 
@@ -379,8 +435,17 @@ if(typeof document!=='undefined'){(function(){
 const UI={
 zh:{
   title:'MBTI 人格测试', tag:'90 题 · 五维度',
-  heroSub:'四个经典维度 + 第五维身份倾向（-A / -T），90 道双语情境题，约 15 分钟。<br>按「平时的我」作答，别按「理想中的我」。',
-  b1:'📝 90 题', b2:'🧭 5 维度', b3:'⏱ ≈15 分钟', b4:'🔒 本地计分',
+  heroSub:'四个经典维度 + 第五维身份倾向（-A / -T）。90 道行为情境题，每维 9 正 9 反平衡计分，附作答一致性检查，约 15 分钟。<br>按「平时的我」作答，别按「理想中的我」。',
+  b1:'📝 90 题', b2:'🧭 5 维度', b3:'⏱ ≈15 分钟', b4:'🔒 本地计分', b5:'🧪 标准化 v2',
+  instrTitle:'作答须知（标准指导语）',
+  instr:[
+    '按「平时真实的我」作答，不是理想中的我，也不是工作或社交场合的面具。',
+    '答案没有对错、好坏之分，每个类型都有优势与盲点。',
+    '凭第一直觉作答，单题思考尽量不超过 10 秒。',
+    '尽量少选「中立」——倾向两端才能拉开区分度；确实两边各半再选中立。',
+    '以最近半年的常态为准，别按某次特殊经历作答。',
+  ],
+  upgradeNote:'题库已升级为标准化 v2（平衡计分 + 作答效度检查）。旧版 v1 记录仍保留在浏览器中，但不再参与新版对比。',
   start:'开始测试', resume:'继续作答', viewLast:'查看上次结果',
   privacy:'所有答案与结果只保存在您的浏览器本地（localStorage），绝不上传服务器。',
   disclaimer:'本测试仅供自我认知与娱乐参考，非科学诊断，请勿据此给自己贴死标签。',
@@ -398,14 +463,29 @@ zh:{
   copied:'已复制到剪贴板', copyFail:'复制失败，请手动选择文本',
   cardSaved:'分享卡已生成下载', retakeConfirm:'重新测试将清空本次作答（历史记录保留），确定吗？',
   history:'历史记录', histEmpty:'暂无历史记录', drift:'与上一次相比的维度漂移：',
-  footer:'MBTI·90 · 单文件纯前端 · 中英双语 · 深浅色主题',
+  quality:'作答质量', consLabel:'作答一致性',
+  consHigh:'高 —— 前后作答稳定，本次结果可信度较好。',
+  consMid:'中 —— 部分题目前后略有出入，结果供参考。',
+  consLow:'低 —— 存在较多前后矛盾的作答，建议放松心态、按直觉重测一次。',
+  straightWarn:'⚠️ 检测到惯性作答：绝大多数题目选了同一档位，本次结果区分度不足，建议重测。',
+  consNote:'一致性由 30 组同主题正反配对题计算（仅存本地）；恰好 50% 的维度按官方惯例取 I / N / F / P。',
+  footer:'MBTI·90 · 标准化题库 v2 · 单文件纯前端 · 中英双语 · 深浅色主题',
   langBtn:'EN', themeDark:'🌙', themeLight:'☀️',
   ats:{A:'坚定型 Assertive',T:'易虑型 Turbulent'},
 },
 en:{
   title:'MBTI Personality Test', tag:'90 Questions · 5 Dimensions',
-  heroSub:'Four classic dimensions plus a fifth Identity trait (-A / -T). 90 bilingual scenario items, about 15 minutes.<br>Answer as "the usual you", not "the ideal you".',
-  b1:'📝 90 items', b2:'🧭 5 dims', b3:'⏱ ≈15 min', b4:'🔒 Local scoring',
+  heroSub:'Four classic dimensions plus a fifth Identity trait (-A / -T). 90 behavioral items with balanced 9+/9− keying per dimension and a response-consistency check, about 15 minutes.<br>Answer as "the usual you", not "the ideal you".',
+  b1:'📝 90 items', b2:'🧭 5 dims', b3:'⏱ ≈15 min', b4:'🔒 Local scoring', b5:'🧪 Standardized v2',
+  instrTitle:'Before You Start (standard instructions)',
+  instr:[
+    'Answer as "the real, usual you" — not the ideal you, nor your work or social mask.',
+    'There are no right or wrong answers; every type has strengths and blind spots.',
+    'Go with your first instinct; try not to spend more than 10 seconds per item.',
+    'Avoid "Neutral" where possible — the two ends create clarity; pick Neutral only when truly 50/50.',
+    'Base answers on your typical last six months, not one unusual episode.',
+  ],
+  upgradeNote:'The item bank has been upgraded to standardized v2 (balanced keying + validity checks). Old v1 records stay in your browser but are excluded from v2 comparisons.',
   start:'Start Test', resume:'Resume', viewLast:'View Last Result',
   privacy:'All answers and results stay in your browser (localStorage). Nothing is uploaded.',
   disclaimer:'For self-reflection and entertainment only — not a scientific diagnosis. Do not let four letters define you.',
@@ -423,7 +503,13 @@ en:{
   copied:'Copied to clipboard', copyFail:'Copy failed — please select the text manually',
   cardSaved:'Share card downloaded', retakeConfirm:'Retaking clears current answers (history is kept). Continue?',
   history:'History', histEmpty:'No history yet', drift:'Dimension drift vs previous test:',
-  footer:'MBTI·90 · Single-file frontend · Bilingual · Dark/Light themes',
+  quality:'Response Quality', consLabel:'Response consistency',
+  consHigh:'High — your answers are stable across paired items; this result is reasonably reliable.',
+  consMid:'Medium — some paired answers diverge; treat the result as indicative.',
+  consLow:'Low — many paired answers contradict each other. Consider retaking relaxed, going with your gut.',
+  straightWarn:'⚠️ Straight-lining detected: nearly all items got the same rating, so this result lacks differentiation. A retake is recommended.',
+  consNote:'Consistency is computed from 30 same-topic opposite-keyed pairs (local only). Exact 50% ties default to I / N / F / P per official convention.',
+  footer:'MBTI·90 · Standardized bank v2 · Single-file frontend · Bilingual · Dark/Light themes',
   langBtn:'中文', themeDark:'🌙', themeLight:'☀️',
   ats:{A:'Assertive',T:'Turbulent'},
 }};
@@ -618,11 +704,13 @@ const AT_INFO={
      en:'Sensitive, self-reflective, improvement-driven and risk-alert; prone to anxiety and approval-seeking.'},
 };
 
-/* ---------- 状态与持久化 ---------- */
-const LS='mbti90_v1';
+/* ---------- 状态与持久化（v2 题库换键；旧 v1 数据保留不删，仅提示不参与对比） ---------- */
+const LS='mbti90_v2';
+let HAS_V1=false;
 const ORDER=questionOrder();
 let S={lang:'zh',theme:'dark',answers:{},idx:0,screen:'home',history:[],palette:false};
 function load(){
+  try{ HAS_V1=!!localStorage.getItem('mbti90_v1'); }catch(e){}
   try{
     const raw=localStorage.getItem(LS);
     if(raw){ const o=JSON.parse(raw); if(o&&typeof o==='object') S=Object.assign(S,o); }
@@ -681,9 +769,15 @@ function renderHome(){
     <div class="badges">
       <span class="chip hot">${esc(L('b1'))}</span><span class="chip hot">${esc(L('b2'))}</span>
       <span class="chip">${esc(L('b3'))}</span><span class="chip">${esc(L('b4'))}</span>
+      <span class="chip hot">${esc(L('b5'))}</span>
     </div>
     <div>${resumeBtn}${startBtn}${lastBtn}</div>
     ${last}
+    <div class="instr">
+      <b>📋 ${esc(L('instrTitle'))}</b>
+      <ol>${L('instr').map(x=>`<li>${esc(x)}</li>`).join('')}</ol>
+    </div>
+    ${HAS_V1?`<div class="privacy">🆕 ${esc(L('upgradeNote'))}</div>`:''}
     <div class="privacy">🔒 ${esc(L('privacy'))}</div>
     <div class="privacy">⚠️ ${esc(L('disclaimer'))}</div>
   </div>`;
@@ -736,6 +830,7 @@ function dimBar(dim,d,prev){
 }
 function renderResult(){
   const sc=scoreAnswers(S.answers);
+  const v=validity(S.answers);
   const t=TYPES[sc.core], prev=S.history[1]||null;
   const bars=DIMS.map(dim=>dimBar(dim,sc.dims[dim.key],prev)).join('');
   const li=(arr,cls)=>`<ul class="list ${cls||''}">${arr.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`;
@@ -753,6 +848,13 @@ function renderResult(){
     </div>
     <h2 class="sec">${esc(L('dims'))}</h2>
     <div class="panel">${bars}</div>
+    <h2 class="sec">${esc(L('quality'))}</h2>
+    <div class="panel quality">
+      <div class="qline"><span>${esc(L('consLabel'))}</span><b>${v.cons==null?'—':v.cons+'%'}</b><span class="chip ${v.level==='low'?'warn':'hot'}">${v.level==='high'?'HIGH':v.level==='mid'?'MID':v.level==='low'?'LOW':'—'}</span></div>
+      <div class="muted">${esc(L(v.level==='high'?'consHigh':(v.level==='low'?'consLow':'consMid')))}</div>
+      ${v.straight?`<div class="qwarn">${esc(L('straightWarn'))}</div>`:''}
+      <div class="muted" style="font-size:12px">${esc(L('consNote'))}</div>
+    </div>
     <h2 class="sec">${esc(L('traits'))}</h2>
     <div class="panel trait">${esc(bi(t.trait))}</div>
     <h2 class="sec">${esc(L('strengths'))}</h2>
@@ -802,20 +904,22 @@ function finish(){
     return;
   }
   const pcts={}; DIMS.forEach(d=>pcts[d.key]=sc.dims[d.key].pct);
-  S.history.unshift({t:Date.now(),type:sc.type,pcts,ans:Object.assign({},S.answers)});
+  S.history.unshift({t:Date.now(),type:sc.type,pcts,cons:validity(S.answers).cons,v:BANK_V,ans:Object.assign({},S.answers)});
   if(S.history.length>20) S.history.length=20;
   S.screen='result'; S.palette=false; save(); render(); window.scrollTo(0,0);
 }
 function shareText(){
   const sc=scoreAnswers(S.answers), t=TYPES[sc.core];
+  const v=validity(S.answers);
   const lines=DIMS.map(d=>{
     const dd=sc.dims[d.key], nm=S.lang==='zh'?d.zh:d.en;
     return `${d.pos} ${nm[0]} ${dd.pct}% ↔ ${d.neg} ${nm[1]} ${Math.round((100-dd.pct)*10)/10}%${dd.weak?' ≈':''}`;
   });
+  const consLine=v.cons==null?'':(S.lang==='zh'?`\n作答一致性：${v.cons}%`:`\nResponse consistency: ${v.cons}%`);
   return (S.lang==='zh'
     ?`【MBTI 90题·五维度】\n我的类型：${sc.type} · ${bi(t.nick)}\n`
     :`[MBTI 90-item · 5 dimensions]\nMy type: ${sc.type} · ${bi(t.nick)}\n`)
-    +lines.join('\n')+'\nhttps://mbti.zzurvanaes.info/';
+    +lines.join('\n')+consLine+'\nhttps://mbti.zzurvanaes.info/';
 }
 function copyResult(){
   const txt=shareText();
@@ -942,11 +1046,11 @@ if(/[?&]selftest=1/.test(location.search)){
   render();
 }
 /* 无头测试钩子 */
-window.__mbti={S,save,render,answer,go,finish,scoreAnswers,questionOrder,selfTest,shareText,ORDER,Q,DIMS,TYPES};
+window.__mbti={S,save,render,answer,go,finish,scoreAnswers,questionOrder,selfTest,shareText,validity,ORDER,Q,DIMS,TYPES,CONSIST_PAIRS,BANK_V};
 })();}
 /* Node 直测出口（无头测试/部署验证用） */
 if(typeof module!=='undefined'&&module.exports){
-  module.exports={DIMS,Q,PER_DIM,MAX_ABS,WEAK_BAND,questionOrder,scoreAnswers,selfTest};
+  module.exports={DIMS,Q,PER_DIM,MAX_ABS,WEAK_BAND,BANK_V,TIE_NEG,CONSIST_PAIRS,questionOrder,scoreAnswers,validity,selfTest};
 }
 </script>
 </body>

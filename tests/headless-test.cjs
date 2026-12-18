@@ -1,6 +1,6 @@
 /* MBTI 人格测试 · 无头测试（node 直跑，vm + DOM 桩，仿 snake_test 模板）
  * 用法: node tests/headless-test.cjs
- * 覆盖: 引擎 16 断言 + UI 交互/结果/主题/语言/历史/分享/持久化/自测模式
+ * 覆盖: 引擎 22 断言（v2 平衡计分/平局惯例/效度）+ UI 交互/结果/主题/语言/历史/分享/持久化/自测模式/指导语/v1 迁移
  */
 'use strict';
 const fs = require('fs');
@@ -93,16 +93,18 @@ ok('OG 元数据指向 mbti 子域', html.includes('og:url') && html.includes('m
   const m = { exports: {} };
   new Function('module', 'document', 'location', script)(m, undefined, undefined);
   const r = m.exports.selfTest();
-  ok('引擎自测 16/16', r.fail === 0 && r.pass === 16);
+  ok('引擎自测 22/22', r.fail === 0 && r.pass === 22);
 }
 
 /* ---------- 2. 首页 / 语言 / 主题 ---------- */
 {
   const e = makeEnv();
   ok('初始首页渲染', e.html().includes('开始测试') && e.html().includes('90'));
+  ok('首页标准指导语 5 条', e.html().includes('作答须知') && (e.html().match(/<li>/g) || []).length === 5);
   ok('首页含隐私与免责声明', e.html().includes('localStorage') && e.html().includes('非科学诊断'));
   e.click('lang');
   ok('切换英文', e.html().includes('Start Test') && e.sandbox.document.documentElement.lang === 'en');
+  ok('英文标准指导语', e.html().includes('Before You Start') && e.html().includes('first instinct'));
   e.click('theme');
   ok('切换浅色主题', e.sandbox.document.documentElement.dataset.theme === 'light');
   e.click('theme'); e.click('lang');
@@ -136,7 +138,7 @@ ok('OG 元数据指向 mbti 子域', html.includes('og:url') && html.includes('m
   ok('题号跳转', e.api.S.idx === 40);
   e.key('Escape');
   ok('Esc 收起导航', e.api.S.palette === false);
-  ok('localStorage 已暂存', JSON.parse(e.store.get('mbti90_v1')).answers[e.api.ORDER[0]] === 5);
+  ok('localStorage 已暂存', JSON.parse(e.store.get('mbti90_v2')).answers[e.api.ORDER[0]] === 5);
   /* 续答 */
   e.api.S.screen = 'home'; e.api.save(); e.api.render();
   ok('首页显示继续作答', e.html().includes('继续作答') && e.html().includes('2/90'));
@@ -169,12 +171,14 @@ ok('OG 元数据指向 mbti 子域', html.includes('og:url') && html.includes('m
   ok('I 侧 100% 展示', e.html().includes('I 100%'));
   ok('结果页含优势/盲点/职业/建议', e.html().includes('优势') && e.html().includes('潜在盲点') && e.html().includes('适合的方向') && e.html().includes('相处建议'));
   ok('第五维解读展示', e.html().includes('Turbulent') || e.html().includes('易虑型'));
+  ok('作答质量面板（一致性 100% HIGH）', e.html().includes('作答一致性') && e.html().includes('100%') && e.html().includes('HIGH'));
   ok('标题带类型', e.sandbox.document.title.includes('INFP-T'));
   ok('历史写入含答案快照', e.api.S.history.length === 1 && e.api.S.history[0].ans && e.api.S.history[0].type === 'INFP-T');
+  ok('历史记录含一致性与题库版本', e.api.S.history[0].cons === 100 && e.api.S.history[0].v === 2);
   /* 临界提示 */
   e.api.S.answers = fillAll(e.api, 3);
   e.api.finish();
-  ok('全中立 ESTJ-A', e.api.S.history[0].type === 'ESTJ-A');
+  ok('全中立平局 INFP-A（官方 I/N/F/P 惯例）', e.api.S.history[0].type === 'INFP-A');
   ok('临界倾向不明显提示', e.html().includes('倾向不明显'));
   ok('历史漂移对比出现', e.html().includes('较上次') && e.html().includes('+50'));
   /* 英文结果 */
@@ -200,13 +204,14 @@ ok('OG 元数据指向 mbti 子域', html.includes('og:url') && html.includes('m
   e.api.finish();
   const txt = e.api.shareText();
   ok('分享文案含类型与五维', txt.includes('ESTJ-A') && txt.includes('E 外向 100%') && txt.includes('mbti.zzurvanaes.info'));
+  ok('分享文案含作答一致性', txt.includes('作答一致性：100%'));
   e.click('copy');
   ok('复制走 clipboard', e.clipboard.length === 1 && e.clipboard[0].includes('ESTJ-A'));
   e.click('card');
   ok('分享卡下载触发', e.clicks.length === 1 && e.clicks[0].download === 'mbti-ESTJ-A.png' && e.clicks[0].href.startsWith('data:image/png'));
   e.click('lang');
   const txtEn = e.api.shareText();
-  ok('英文分享文案', txtEn.includes('My type: ESTJ-A') && txtEn.includes('Extraverted'));
+  ok('英文分享文案', txtEn.includes('My type: ESTJ-A') && txtEn.includes('Extraverted') && txtEn.includes('Response consistency: 100%'));
 }
 
 /* ---------- 6. 持久化重载 / URL 参数 / 自测模式 ---------- */
@@ -221,11 +226,40 @@ ok('OG 元数据指向 mbti 子域', html.includes('og:url') && html.includes('m
   const e3 = makeEnv({ search: '?lang=en&theme=light' });
   ok('URL 参数覆盖语言主题', e3.api.S.lang === 'en' && e3.sandbox.document.documentElement.dataset.theme === 'light');
   const e4 = makeEnv({ search: '?selftest=1' });
-  ok('selftest 模式 16/16 PASS', e4.html().includes('SELFTEST 16/16') && e4.sandbox.document.title.includes('PASS'));
+  ok('selftest 模式 22/22 PASS', e4.html().includes('SELFTEST 22/22') && e4.sandbox.document.title.includes('PASS'));
   /* 损坏存档容错 */
-  const bad = new Map([['mbti90_v1', '{broken json']]);
+  const bad = new Map([['mbti90_v2', '{broken json']]);
   const e5 = makeEnv({ store: bad });
   ok('损坏存档回退首页', e5.api.S.screen === 'home');
+}
+
+/* ---------- 7. v2 标准化：平衡计分 / facet / 效度 / 平局 / v1 迁移 ---------- */
+{
+  const e = makeEnv();
+  const A = e.api;
+  ok('每维 9 正 9 反平衡计分', [0, 1, 2, 3, 4].every(d => {
+    const qs = A.Q.filter(q => q.d === d);
+    return qs.filter(q => q.dir === 1).length === 9 && qs.filter(q => q.dir === -1).length === 9;
+  }));
+  ok('每维 6 facet × 3 题', [0, 1, 2, 3, 4].every(d => {
+    const fs = {}; A.Q.filter(q => q.d === d).forEach(q => fs[q.f] = (fs[q.f] || 0) + 1);
+    const ks = Object.keys(fs);
+    return ks.length === 6 && ks.every(k => fs[k] === 3);
+  }));
+  ok('一致性配对 30 对同维反向', A.CONSIST_PAIRS.length === 30 && A.CONSIST_PAIRS.every(p => A.Q[p[0]].d === A.Q[p[1]].d && A.Q[p[0]].dir === -A.Q[p[1]].dir));
+  ok('平局惯例 INFP-A（引擎直调）', A.scoreAnswers(fillAll(A, 3)).type === 'INFP-A');
+  ok('空作答一致性 null 不误报', A.validity({}).cons === null && A.validity({}).straight === false);
+  const contra = fillAll(A, 3); A.CONSIST_PAIRS.forEach(p => { contra[p[0]] = 5; contra[p[1]] = 5; });
+  ok('配对全矛盾 → 一致性 0% low', A.validity(contra).cons === 0 && A.validity(contra).level === 'low');
+  e.click('start');
+  e.api.S.answers = fillAll(A, 5);
+  e.api.finish();
+  ok('惯性作答警示展示', e.html().includes('惯性作答') && e.html().includes('LOW'));
+  ok('v2 存档键写入', e.store.has('mbti90_v2') && !e.store.has('mbti90_v1'));
+  const legacy = new Map([['mbti90_v1', JSON.stringify({ history: [{ type: 'INTJ-A' }], answers: {} })]]);
+  const e2 = makeEnv({ store: legacy });
+  ok('旧 v1 提示升级且不导入', e2.html().includes('题库已升级') && e2.api.S.history.length === 0);
+  ok('旧 v1 数据保留不删', legacy.has('mbti90_v1'));
 }
 
 console.log('\n==== ' + pass + ' PASS / ' + fail + ' FAIL ====');
