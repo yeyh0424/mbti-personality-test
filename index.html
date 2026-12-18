@@ -1,0 +1,953 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="description" content="90 题五维度 MBTI 人格测试 · 中英双语 · 纯本地计分不上传数据 | 90-question five-dimension MBTI test, bilingual, fully local scoring">
+<meta property="og:title" content="MBTI 人格测试 · 90 题五维度">
+<meta property="og:description" content="90 题 · 五维度 · 中英双语 · 本地计分不上传数据。90 questions, five dimensions, bilingual, fully local.">
+<meta property="og:url" content="https://mbti.zzurvanaes.info/">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#070c1a">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧭</text></svg>">
+<title>MBTI 人格测试 · 90 题五维度 | MBTI Personality Test</title>
+<style>
+/* ================= 主题变量（科技风 · 深浅色） ================= */
+:root{
+  --bg:#070c1a; --bg2:#0b1226; --panel:rgba(17,25,48,.78); --panel2:rgba(24,34,62,.6);
+  --ink:#e8eefc; --sub:#8fa1c7; --acc:#4da3ff; --acc2:#7c5cff;
+  --line:rgba(96,126,196,.28); --chip:rgba(77,163,255,.14);
+  --good:#39d98a; --warn:#ffb454; --bad:#ff6b81;
+  --glow:0 0 24px rgba(77,163,255,.35);
+}
+:root[data-theme="light"]{
+  --bg:#eef2fb; --bg2:#e2e9f8; --panel:rgba(255,255,255,.85); --panel2:rgba(240,245,255,.8);
+  --ink:#17233f; --sub:#5a6b8f; --acc:#2d6edc; --acc2:#6a48e0;
+  --line:rgba(40,70,140,.2); --chip:rgba(45,110,220,.1);
+  --glow:0 0 18px rgba(45,110,220,.2);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  background:var(--bg); color:var(--ink); min-height:100vh;
+  font-family:"Segoe UI","Microsoft YaHei","PingFang SC",system-ui,sans-serif;
+  transition:background .3s,color .3s;
+}
+body::before{
+  content:""; position:fixed; inset:0; z-index:-1; pointer-events:none;
+  background:
+    radial-gradient(900px 500px at 15% -5%, rgba(77,163,255,.16), transparent 60%),
+    radial-gradient(800px 500px at 90% 10%, rgba(124,92,255,.14), transparent 60%),
+    linear-gradient(rgba(96,126,196,.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(96,126,196,.07) 1px, transparent 1px),
+    linear-gradient(180deg, var(--bg), var(--bg2));
+  background-size:auto,auto,44px 44px,44px 44px,auto;
+}
+#app{max-width:760px;margin:0 auto;padding:18px 16px 60px}
+a{color:var(--acc)}
+code{font-family:Consolas,"Courier New",monospace}
+
+/* ================= 顶栏 ================= */
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:6px 2px 16px}
+.brand{font-weight:700;font-size:17px;letter-spacing:.5px;display:flex;align-items:center;gap:8px}
+.brand .dot{width:9px;height:9px;border-radius:50%;background:linear-gradient(135deg,var(--acc),var(--acc2));box-shadow:var(--glow)}
+.topbtns{display:flex;gap:8px}
+.iconbtn{
+  background:var(--panel);border:1px solid var(--line);color:var(--ink);
+  border-radius:10px;padding:7px 12px;font-size:13px;cursor:pointer;transition:.2s;
+}
+.iconbtn:hover{border-color:var(--acc);box-shadow:var(--glow)}
+
+/* ================= 通用面板/按钮 ================= */
+.panel{
+  background:var(--panel);border:1px solid var(--line);border-radius:18px;
+  padding:26px 24px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  border:none;border-radius:12px;padding:13px 26px;font-size:15px;font-weight:600;
+  cursor:pointer;transition:.2s;color:#fff;
+  background:linear-gradient(135deg,var(--acc),var(--acc2));box-shadow:var(--glow);
+}
+.btn:hover{transform:translateY(-2px);filter:brightness(1.1)}
+.btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
+.btn.ghost{background:var(--panel2);color:var(--ink);border:1px solid var(--line);box-shadow:none}
+.btn.ghost:hover{border-color:var(--acc)}
+.btn.small{padding:9px 16px;font-size:13px}
+.chip{display:inline-block;background:var(--chip);border:1px solid var(--line);color:var(--sub);border-radius:999px;padding:4px 12px;font-size:12px;margin:3px 4px 3px 0}
+.chip.hot{color:var(--acc);border-color:var(--acc)}
+.chip.warn{color:var(--warn);border-color:var(--warn)}
+.muted{color:var(--sub);font-size:13px;line-height:1.8}
+.anim{animation:pop .3s ease}
+@keyframes pop{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+h2.sec{font-size:15px;margin:26px 0 12px;display:flex;align-items:center;gap:8px}
+h2.sec::before{content:"";width:4px;height:16px;border-radius:2px;background:linear-gradient(180deg,var(--acc),var(--acc2))}
+
+/* ================= 首页 ================= */
+.hero{text-align:center;padding:38px 24px}
+.hero h1{font-size:30px;line-height:1.4;margin-bottom:10px;
+  background:linear-gradient(135deg,var(--ink),var(--acc));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.hero .sub{color:var(--sub);font-size:14px;line-height:1.9;margin-bottom:18px}
+.badges{margin:14px 0 22px}
+.hero .btn{margin:5px 6px}
+.privacy{margin-top:20px;font-size:12px;color:var(--sub)}
+.lastresult{margin-top:16px;font-size:13px;color:var(--sub)}
+.lastresult b{color:var(--acc);font-family:Consolas,monospace;font-size:15px}
+
+/* ================= 答题页 ================= */
+.quizhead{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 0 12px;border-bottom:1px solid var(--line);margin-bottom:18px}
+.qmeta{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--sub);margin-bottom:8px}
+.qmeta b{color:var(--ink);font-family:Consolas,monospace;font-size:15px}
+.ptrack{height:8px;border-radius:4px;background:var(--panel2);border:1px solid var(--line);overflow:hidden}
+.pfill{height:100%;border-radius:4px;background:linear-gradient(90deg,var(--acc),var(--acc2));transition:width .3s;box-shadow:var(--glow)}
+.qcard{min-height:150px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:20px;line-height:1.8;font-weight:600;padding:34px 26px}
+.likert{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:16px}
+.lk{
+  background:var(--panel);border:1px solid var(--line);border-radius:12px;color:var(--ink);
+  padding:13px 4px;cursor:pointer;font-size:12px;line-height:1.5;transition:.15s;text-align:center;
+}
+.lk .k{display:block;font-family:Consolas,monospace;font-size:11px;color:var(--sub);margin-bottom:4px}
+.lk:hover{border-color:var(--acc);transform:translateY(-2px)}
+.lk.sel{background:linear-gradient(135deg,var(--acc),var(--acc2));color:#fff;border-color:transparent;box-shadow:var(--glow)}
+.lk.sel .k{color:rgba(255,255,255,.8)}
+.qnav{display:flex;justify-content:space-between;align-items:center;margin-top:18px;gap:10px}
+.kbdhint{text-align:center;font-size:12px;color:var(--sub);margin-top:14px}
+@media (hover:none){.kbdhint{display:none}}
+.palette{display:grid;grid-template-columns:repeat(auto-fill,minmax(34px,1fr));gap:6px;margin-top:14px}
+.pd{
+  height:32px;border-radius:8px;border:1px solid var(--line);background:var(--panel2);
+  color:var(--sub);font-size:11px;font-family:Consolas,monospace;cursor:pointer;transition:.15s;
+}
+.pd.done{background:var(--chip);color:var(--acc);border-color:var(--acc)}
+.pd.cur{outline:2px solid var(--acc2);outline-offset:1px;color:var(--ink)}
+.finishbar{margin-top:18px;text-align:center}
+
+/* ================= 结果页 ================= */
+.typehead{text-align:center;padding:34px 20px}
+.typecode{
+  font-family:Consolas,"Courier New",monospace;font-size:64px;font-weight:800;letter-spacing:4px;
+  background:linear-gradient(135deg,var(--acc),var(--acc2));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+  text-shadow:0 0 40px rgba(77,163,255,.25);
+}
+.typenick{font-size:20px;font-weight:700;margin-top:6px}
+.typeid{margin-top:10px}
+.dimrow{margin:16px 0}
+.dimlabels{display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px}
+.dimlabels .side{display:flex;align-items:center;gap:6px}
+.dimlabels .pct{font-family:Consolas,monospace;font-weight:700}
+.dimlabels .win{color:var(--acc)}
+.dimlabels .lose{color:var(--sub)}
+.dtrack{position:relative;height:14px;border-radius:7px;background:var(--panel2);border:1px solid var(--line);overflow:hidden}
+.dtrack::after{content:"";position:absolute;left:50%;top:0;bottom:0;width:1px;background:var(--line)}
+.dfill{position:absolute;top:0;bottom:0;border-radius:7px;background:linear-gradient(90deg,var(--acc),var(--acc2));transition:width .5s}
+.dfill.weak{background:linear-gradient(90deg,var(--warn),#ff8a5c)}
+.dimnote{font-size:11px;color:var(--warn);margin-top:4px}
+.drift{font-size:11px;color:var(--sub);font-family:Consolas,monospace}
+.trait{font-size:15px;line-height:2}
+ul.list{list-style:none}
+ul.list li{padding:7px 0 7px 22px;position:relative;font-size:14px;line-height:1.7;color:var(--ink)}
+ul.list li::before{content:"▸";position:absolute;left:4px;color:var(--acc)}
+ul.list.blind li::before{content:"▹";color:var(--warn)}
+.tipbox{background:var(--chip);border:1px solid var(--line);border-radius:12px;padding:14px 16px;font-size:14px;line-height:1.9}
+.actions{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:26px}
+.histrow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 4px;border-bottom:1px solid var(--line);font-size:13px;flex-wrap:wrap}
+.histrow:last-child{border-bottom:none}
+.histrow .ht{font-family:Consolas,monospace;font-weight:700;color:var(--acc);font-size:15px}
+.histrow .hd{color:var(--sub);font-size:12px}
+.histrow .hp{color:var(--sub);font-family:Consolas,monospace;font-size:11px}
+.footer{margin-top:34px;text-align:center;font-size:12px;color:var(--sub);line-height:2}
+#toast{
+  position:fixed;left:50%;bottom:34px;transform:translateX(-50%);z-index:99;
+  background:linear-gradient(135deg,var(--acc),var(--acc2));color:#fff;border-radius:12px;
+  padding:11px 22px;font-size:14px;box-shadow:var(--glow);opacity:0;pointer-events:none;transition:.3s;
+}
+#toast.show{opacity:1}
+#selftest-out{white-space:pre-wrap;text-align:left;font-family:Consolas,monospace;font-size:12px;color:var(--sub);margin-top:16px}
+@media (max-width:560px){
+  .hero h1{font-size:24px}
+  .qcard{font-size:17px;padding:26px 16px}
+  .typecode{font-size:46px;letter-spacing:2px}
+  .lk{font-size:11px;padding:11px 2px}
+  .panel{padding:20px 16px}
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="toast"></div>
+
+<script>
+'use strict';
+/* ============================================================
+ * MBTI 人格测试 · 单文件版（90 题 · 五维度 · 中英双语）
+ * 第一部分：题库 + 计分引擎（纯函数，Node 可直测）
+ * 第二部分：答题交互（一屏一题/进度/键盘/回改/暂存续答）
+ * 第三部分：结果页（16 型 × A/T 双语详解/倾向条/历史漂移）
+ * 第四部分：科技风深浅色/手机自适应/Canvas 分享卡/复制结论
+ * 纯前端零依赖，答案只存 localStorage，绝不上传。
+ * ============================================================ */
+
+/* ---------- 维度定义 ---------- */
+const DIMS = [
+  { key:'EI', pos:'E', neg:'I', zh:['外向','内向'], en:['Extraverted','Introverted'],
+    zhDesc:'能量来源：人群互动 vs 独处思考', enDesc:'Energy: outer world vs inner world' },
+  { key:'SN', pos:'S', neg:'N', zh:['实感','直觉'], en:['Observant','Intuitive'],
+    zhDesc:'信息获取：具体事实 vs 联想可能', enDesc:'Information: facts vs possibilities' },
+  { key:'TF', pos:'T', neg:'F', zh:['思考','情感'], en:['Thinking','Feeling'],
+    zhDesc:'决策方式：逻辑分析 vs 价值感受', enDesc:'Decisions: logic vs values' },
+  { key:'JP', pos:'J', neg:'P', zh:['判断','感知'], en:['Judging','Prospecting'],
+    zhDesc:'生活风格：计划有序 vs 灵活随性', enDesc:'Lifestyle: planned vs flexible' },
+  { key:'AT', pos:'A', neg:'T', zh:['坚定','易虑'], en:['Assertive','Turbulent'],
+    zhDesc:'身份维度：自信稳定 vs 敏感自省', enDesc:'Identity: self-assured vs self-conscious' },
+];
+const PER_DIM = 18;                 // 每维度题数
+const MAX_ABS = PER_DIM * 2;        // 单维度最大绝对分 36
+const WEAK_BAND = 5;                // pct 距 50 不足 5 → 倾向不明显
+
+/* ---------- 题库：d=维度序号 dir=方向 zh/en=双语题干 ---------- */
+/* 每维度 10 正向 + 8 反向，防惯性作答 */
+const Q = [
+/* —— EI 外向/内向（同意→E）—— */
+{d:0,dir:+1,zh:'在聚会上，我常主动认识新朋友。',en:'At parties, I often introduce myself to new people.'},
+{d:0,dir:+1,zh:'独处太久会让我觉得无聊，想找人聊聊。',en:'Being alone too long makes me restless; I want company.'},
+{d:0,dir:+1,zh:'我更喜欢先把想法说出来，再慢慢想清楚。',en:'I prefer to talk ideas out before fully thinking them through.'},
+{d:0,dir:+1,zh:'热闹的环境让我更有精神。',en:'Lively environments energize me.'},
+{d:0,dir:-1,zh:'我倾向于先安静观察，再决定要不要加入。',en:'I tend to observe quietly before deciding whether to join in.'},
+{d:0,dir:-1,zh:'周末我更想宅在家，而不是出门社交。',en:'On weekends I would rather stay in than go out socializing.'},
+{d:0,dir:+1,zh:'我很容易和陌生人打开话匣子。',en:'I strike up conversations with strangers easily.'},
+{d:0,dir:-1,zh:'连续社交一整天后，我需要独处来恢复精力。',en:'After a full day of socializing, I need alone time to recharge.'},
+{d:0,dir:+1,zh:'团队讨论时我常常是发言最多的那个。',en:'In group discussions I am often the one talking most.'},
+{d:0,dir:-1,zh:'接到陌生来电我会尽量不接，改发消息。',en:'I avoid answering unknown calls and prefer texting instead.'},
+{d:0,dir:+1,zh:'我喜欢成为众人关注的焦点。',en:'I enjoy being the center of attention.'},
+{d:0,dir:-1,zh:'我的朋友圈不大，但每段关系都很深。',en:'My circle is small, but each relationship runs deep.'},
+{d:0,dir:+1,zh:'遇到问题我的第一反应是找人商量。',en:'My first instinct with a problem is to talk it over with someone.'},
+{d:0,dir:-1,zh:'在会议上长时间发言让我疲惫不堪。',en:'Speaking up in long meetings drains me.'},
+{d:0,dir:+1,zh:'我经常是聚会或活动的组织者。',en:'I am often the one organizing gatherings or activities.'},
+{d:0,dir:-1,zh:'在人群中我更愿意当倾听者。',en:'In a crowd I would rather be the listener.'},
+{d:0,dir:+1,zh:'认识新朋友让我兴奋而不是紧张。',en:'Meeting new people excites me rather than making me nervous.'},
+{d:0,dir:-1,zh:'我需要很多不被打扰的私人时间。',en:'I need plenty of uninterrupted private time.'},
+/* —— SN 实感/直觉（同意→S）—— */
+{d:1,dir:+1,zh:'我更相信亲眼所见的事实，而不是推测。',en:'I trust observable facts more than speculation.'},
+{d:1,dir:+1,zh:'学新东西时我喜欢从具体步骤开始。',en:'I like learning new things through concrete steps.'},
+{d:1,dir:-1,zh:'我经常思考事物背后的隐喻和可能性。',en:'I often think about hidden meanings and possibilities.'},
+{d:1,dir:+1,zh:'描述事情时我注重细节和准确性。',en:'I focus on details and accuracy when describing things.'},
+{d:1,dir:+1,zh:'我更喜欢成熟可靠的方法，而不是新奇尝试。',en:'I prefer proven methods over novel experiments.'},
+{d:1,dir:-1,zh:'我的思绪经常从一个念头跳到很远的地方。',en:'My mind often leaps far from one idea to another.'},
+{d:1,dir:+1,zh:'比起「将来可能怎样」，我更关心「现在实际怎样」。',en:'I care more about what is than what could be.'},
+{d:1,dir:-1,zh:'我喜欢讨论抽象的概念和理论。',en:'I enjoy discussing abstract concepts and theories.'},
+{d:1,dir:+1,zh:'动手实践比空想让我更有收获。',en:'Hands-on practice teaches me more than daydreaming.'},
+{d:1,dir:-1,zh:'我常设想各种「如果……会怎样」的场景。',en:'I often imagine "what if" scenarios.'},
+{d:1,dir:+1,zh:'我记得住具体的数字、日期和细节。',en:'I remember specific numbers, dates and details.'},
+{d:1,dir:-1,zh:'常规重复的工作让我很快失去兴趣。',en:'Routine, repetitive work bores me quickly.'},
+{d:1,dir:+1,zh:'我做事讲究按部就班、脚踏实地。',en:'I work step by step, keeping my feet on the ground.'},
+{d:1,dir:-1,zh:'比起说明书，我更想先摸索整体思路。',en:'I would rather grasp the big picture than read the manual first.'},
+{d:1,dir:+1,zh:'我留意周围环境的具体变化。',en:'I notice concrete changes in my surroundings.'},
+{d:1,dir:-1,zh:'未来愿景比当下琐事更吸引我。',en:'Future visions attract me more than present chores.'},
+{d:1,dir:+1,zh:'别人说我务实、靠谱。',en:'People describe me as practical and dependable.'},
+{d:1,dir:-1,zh:'别人说我想象力丰富、点子多。',en:'People describe me as imaginative and full of ideas.'},
+/* —— TF 思考/情感（同意→T）—— */
+{d:2,dir:+1,zh:'做决定时我先分析利弊，再考虑感受。',en:'I analyze pros and cons before feelings when deciding.'},
+{d:2,dir:+1,zh:'我认为公平比照顾个别人的情绪更重要。',en:'Fairness matters more to me than sparing individual feelings.'},
+{d:2,dir:-1,zh:'朋友诉苦时，我先共情安慰，而不是急着给方案。',en:'When friends vent, I empathize first rather than rushing to solutions.'},
+{d:2,dir:+1,zh:'我能坦然指出别人逻辑上的漏洞。',en:'I can point out flaws in others\' logic without hesitation.'},
+{d:2,dir:+1,zh:'争论时我对事不对人。',en:'In arguments I focus on the issue, not the person.'},
+{d:2,dir:-1,zh:'我很容易察觉到房间里的情绪气氛。',en:'I easily pick up the emotional mood in a room.'},
+{d:2,dir:+1,zh:'被批评时我先看批评是否有道理，而不是先难过。',en:'When criticized, I first check whether it is valid rather than feeling hurt.'},
+{d:2,dir:-1,zh:'做选择时我常问「这符合我的价值观吗」。',en:'I often ask "does this align with my values?" when choosing.'},
+{d:2,dir:-1,zh:'我认为善意的谎言常常是必要的。',en:'I think white lies are often necessary.'},
+{d:2,dir:+1,zh:'评价方案时我更看重效率与逻辑一致性。',en:'I value efficiency and logical consistency when judging plans.'},
+{d:2,dir:+1,zh:'别人说我理性、冷静。',en:'People describe me as rational and cool-headed.'},
+{d:2,dir:-1,zh:'别人说我体贴、有人情味。',en:'People describe me as considerate and warm.'},
+{d:2,dir:+1,zh:'团队起冲突时我优先弄清谁对谁错。',en:'In team conflicts I first work out who is right.'},
+{d:2,dir:-1,zh:'团队起冲突时我优先修复关系。',en:'In team conflicts I first repair relationships.'},
+{d:2,dir:+1,zh:'我能不带情绪地做出艰难决定。',en:'I can make tough decisions without being swayed by emotion.'},
+{d:2,dir:-1,zh:'看电影或听故事时我很容易被感动。',en:'Movies or stories move me easily.'},
+{d:2,dir:+1,zh:'我欣赏直接、坦率的反馈。',en:'I appreciate blunt, candid feedback.'},
+{d:2,dir:-1,zh:'我说话前会先斟酌对方听了会不会受伤。',en:'I weigh whether my words might hurt before speaking.'},
+/* —— JP 判断/感知（同意→J）—— */
+{d:3,dir:+1,zh:'我喜欢提前列好计划再行动。',en:'I like making a plan before acting.'},
+{d:3,dir:+1,zh:'事情定下来后我不喜欢临时改动。',en:'I dislike last-minute changes once things are settled.'},
+{d:3,dir:-1,zh:'我常拖到截止前才爆发式完成。',en:'I often surge to finish right before the deadline.'},
+{d:3,dir:+1,zh:'我的桌面和文件通常整理得井井有条。',en:'My desk and files are usually well organized.'},
+{d:3,dir:-1,zh:'旅行时我喜欢随性而行，不做详细攻略。',en:'I like traveling spontaneously without detailed itineraries.'},
+{d:3,dir:+1,zh:'完成任务打勾的瞬间让我特别满足。',en:'Ticking off finished tasks feels deeply satisfying.'},
+{d:3,dir:-1,zh:'我更喜欢保持选项开放，而不是过早定死。',en:'I prefer keeping options open rather than deciding early.'},
+{d:3,dir:+1,zh:'我习惯今日事今日毕。',en:'I make a habit of finishing today\'s work today.'},
+{d:3,dir:+1,zh:'计划被打乱会让我明显烦躁。',en:'Disrupted plans visibly irritate me.'},
+{d:3,dir:-1,zh:'我在灵活应变的环境里反而发挥更好。',en:'I perform better in flexible, improvisational settings.'},
+{d:3,dir:+1,zh:'我做决定很快，定了就不纠结。',en:'I decide quickly and do not second-guess.'},
+{d:3,dir:-1,zh:'我经常同时开好几个坑，随缘推进。',en:'I juggle several open projects and progress as inspiration strikes.'},
+{d:3,dir:+1,zh:'出门前我会确认清单：钥匙、手机、行程。',en:'Before leaving I check a list: keys, phone, schedule.'},
+{d:3,dir:-1,zh:'规则和流程对我来说更多是参考而非约束。',en:'Rules and procedures feel more like suggestions than constraints.'},
+{d:3,dir:+1,zh:'我喜欢有明确的截止日期和里程碑。',en:'I like clear deadlines and milestones.'},
+{d:3,dir:-1,zh:'我常凭当下的心情决定做什么。',en:'I often decide what to do based on my mood in the moment.'},
+{d:3,dir:+1,zh:'别人说我自律、有条理。',en:'People describe me as disciplined and organized.'},
+{d:3,dir:-1,zh:'别人说我随性、适应力强。',en:'People describe me as easygoing and adaptable.'},
+/* —— AT 坚定/易虑（同意→A）—— */
+{d:4,dir:+1,zh:'我很少怀疑自己做过的重要决定。',en:'I rarely doubt the important decisions I have made.'},
+{d:4,dir:+1,zh:'犯错后我能很快翻篇，不反复自责。',en:'I move on quickly after mistakes instead of blaming myself.'},
+{d:4,dir:-1,zh:'我常担心别人对我评价不好。',en:'I often worry about others judging me negatively.'},
+{d:4,dir:+1,zh:'压力之下我依然能保持稳定发挥。',en:'I stay steady under pressure.'},
+{d:4,dir:-1,zh:'我容易因为小事陷入焦虑。',en:'Small things easily trigger anxiety in me.'},
+{d:4,dir:+1,zh:'我对自己的能力和价值有稳定的信心。',en:'I have steady confidence in my abilities and worth.'},
+{d:4,dir:-1,zh:'睡前我常回放白天说错的话。',en:'At bedtime I replay things I said wrong during the day.'},
+{d:4,dir:+1,zh:'别人的批评很少动摇我对自己的看法。',en:'Criticism rarely shakes my view of myself.'},
+{d:4,dir:-1,zh:'我经常觉得自己还不够好。',en:'I frequently feel I am not good enough.'},
+{d:4,dir:+1,zh:'面对不确定性我能坦然接受。',en:'I accept uncertainty calmly.'},
+{d:4,dir:-1,zh:'我很难对自己满意，总想再改进。',en:'I am hard to satisfy with myself and always want to improve further.'},
+{d:4,dir:+1,zh:'遇到挫折我相信自己能扛过去。',en:'When setbacks hit, I trust I can get through them.'},
+{d:4,dir:-1,zh:'我会反复检查已完成的工作，生怕出错。',en:'I re-check finished work repeatedly, fearing mistakes.'},
+{d:4,dir:+1,zh:'我情绪起伏不大，心态总体平和。',en:'My moods are stable and generally calm.'},
+{d:4,dir:-1,zh:'一点小失误就可能毁掉我一整天的心情。',en:'A tiny slip can ruin my whole day\'s mood.'},
+{d:4,dir:+1,zh:'我不太在意自己是否给别人留下完美印象。',en:'I do not much care about leaving a perfect impression.'},
+{d:4,dir:-1,zh:'我经常拿自己和别人比较并感到落差。',en:'I often compare myself with others and feel I fall short.'},
+{d:4,dir:+1,zh:'即使结果不理想，我也能认可自己的努力。',en:'Even with poor results, I can acknowledge my own effort.'},
+];
+Q.forEach((q,i)=>{ q.id=i; });
+
+/* ---------- 出题顺序：五维度轮转交错，避免连续同维度 ---------- */
+function questionOrder(){
+  const buckets = DIMS.map((_,d)=>Q.filter(q=>q.d===d).map(q=>q.id));
+  const order=[];
+  for(let r=0;r<PER_DIM;r++) for(let d=0;d<DIMS.length;d++) order.push(buckets[d][r]);
+  return order;
+}
+
+/* ---------- 计分引擎（纯函数，可在 Node 中直测） ---------- */
+function scoreAnswers(answers){
+  const dims={};
+  let answered=0;
+  for(const dim of DIMS){
+    const qs=Q.filter(q=>q.d===DIMS.indexOf(dim));
+    let sum=0, n=0;
+    for(const q of qs){
+      const a=answers[q.id];
+      if(a>=1&&a<=5){ sum+=(a-3)*q.dir; n++; answered++; }
+    }
+    /* pct = 首字母倾向百分比；未答题按中性计入分母，中途结果不虚高 */
+    const pct=Math.round((sum+MAX_ABS)/(2*MAX_ABS)*1000)/10;
+    const letter=pct>=50?dim.pos:dim.neg;
+    dims[dim.key]={sum,pct,letter,weak:Math.abs(pct-50)<WEAK_BAND,answered:n,total:qs.length};
+  }
+  const core=dims.EI.letter+dims.SN.letter+dims.TF.letter+dims.JP.letter;
+  const identity=dims.AT.letter;
+  return {dims,core,identity,type:core+'-'+identity,answered,total:Q.length,complete:answered===Q.length};
+}
+
+/* ---------- 引擎自测（?selftest=1 或 Node 直调） ---------- */
+function selfTest(){
+  const R=[]; let pass=0,fail=0;
+  const ok=(name,cond)=>{ R.push((cond?'PASS':'FAIL')+'  '+name); cond?pass++:fail++; };
+  ok('题库总数 90', Q.length===90);
+  ok('5 维度各 18 题', DIMS.every((_,d)=>Q.filter(q=>q.d===d).length===18));
+  ok('每维度 10 正 8 反', DIMS.every((_,d)=>{
+    const qs=Q.filter(q=>q.d===d);
+    return qs.filter(q=>q.dir===1).length===10 && qs.filter(q=>q.dir===-1).length===8;
+  }));
+  ok('题干双语完整', Q.every(q=>q.zh&&q.en&&q.zh.length>3&&q.en.length>3));
+  ok('dir 仅 ±1', Q.every(q=>q.dir===1||q.dir===-1));
+  const order=questionOrder();
+  ok('出题顺序 90 题无重复', order.length===90&&new Set(order).size===90);
+  ok('相邻题目维度交错', order.every((id,i)=>i===0||Q[id].d!==Q[order[i-1]].d));
+  const fill=v=>{const a={};Q.forEach(q=>a[q.id]=v);return a;};
+  const extreme=hi=>{const a={};Q.forEach(q=>a[q.id]=(q.dir===1)===hi?5:1);return a;};
+  const allHi=scoreAnswers(extreme(true));
+  ok('顺方向极值 → ESTJ-A 100%', allHi.type==='ESTJ-A'&&allHi.dims.EI.pct===100&&allHi.complete);
+  const allLo=scoreAnswers(extreme(false));
+  ok('反方向极值 → INFP-T 0%', allLo.type==='INFP-T'&&allLo.dims.EI.pct===0);
+  const uni5=scoreAnswers(fill(5));
+  ok('惯性全 5 不虚高（10正8反 → 55.6%）', uni5.dims.EI.pct===55.6&&uni5.type==='ESTJ-A');
+  const all3=scoreAnswers(fill(3));
+  ok('全 3 → 各维度 50% 临界', DIMS.every(dm=>all3.dims[dm.key].pct===50&&all3.dims[dm.key].weak));
+  const rev=fill(3); rev[4]=5;
+  ok('反向题拉低首字母倾向', scoreAnswers(rev).dims.EI.pct<50);
+  const fwd=fill(3); fwd[0]=5;
+  ok('正向题拉高首字母倾向', scoreAnswers(fwd).dims.EI.pct>50);
+  const part={0:5}; const pr=scoreAnswers(part);
+  ok('部分作答 complete=false', pr.complete===false&&pr.answered===1);
+  ok('未答维度保持 50%', pr.dims.SN.pct===50&&pr.dims.AT.pct===50);
+  ok('pct≥50 取首字母', scoreAnswers(fill(3)).dims.TF.letter==='T');
+  return {pass,fail,lines:R};
+}
+
+/* ============================================================
+ * 以下为浏览器 UI（第二/三/四部分）。Node 直测时整块跳过。
+ * ============================================================ */
+if(typeof document!=='undefined'){(function(){
+
+/* ---------- 界面文案（中英） ---------- */
+const UI={
+zh:{
+  title:'MBTI 人格测试', tag:'90 题 · 五维度',
+  heroSub:'四个经典维度 + 第五维身份倾向（-A / -T），90 道双语情境题，约 15 分钟。<br>按「平时的我」作答，别按「理想中的我」。',
+  b1:'📝 90 题', b2:'🧭 5 维度', b3:'⏱ ≈15 分钟', b4:'🔒 本地计分',
+  start:'开始测试', resume:'继续作答', viewLast:'查看上次结果',
+  privacy:'所有答案与结果只保存在您的浏览器本地（localStorage），绝不上传服务器。',
+  disclaimer:'本测试仅供自我认知与娱乐参考，非科学诊断，请勿据此给自己贴死标签。',
+  last:'上次结果', histN:'次历史记录',
+  q:'第', qOf:'题 / 共', qUnit:'题',
+  scale:['很不同意','不同意','中立','同意','很同意'],
+  prev:'← 上一题', next:'下一题 →', palette:'题号导航', finish:'✨ 查看结果',
+  unfinished:'还有未作答的题目，已为您跳到第一题未答。',
+  kbd:'键盘：1–5 作答 · ←/→ 切换题目',
+  yourType:'你的人格类型', identity:'第五维 · 身份倾向',
+  dims:'五维度倾向', weakNote:'≈ 倾向不明显（接近 50%，两种风格你都能自如切换）',
+  vsPrev:'较上次', traits:'核心特质', strengths:'优势', blinds:'潜在盲点',
+  careers:'适合的方向', tip:'相处建议', identitySec:'-A / -T 解读',
+  copy:'📋 复制结论', card:'🖼 保存分享卡', retake:'🔄 重新测试',
+  copied:'已复制到剪贴板', copyFail:'复制失败，请手动选择文本',
+  cardSaved:'分享卡已生成下载', retakeConfirm:'重新测试将清空本次作答（历史记录保留），确定吗？',
+  history:'历史记录', histEmpty:'暂无历史记录', drift:'与上一次相比的维度漂移：',
+  footer:'MBTI·90 · 单文件纯前端 · 中英双语 · 深浅色主题',
+  langBtn:'EN', themeDark:'🌙', themeLight:'☀️',
+  ats:{A:'坚定型 Assertive',T:'易虑型 Turbulent'},
+},
+en:{
+  title:'MBTI Personality Test', tag:'90 Questions · 5 Dimensions',
+  heroSub:'Four classic dimensions plus a fifth Identity trait (-A / -T). 90 bilingual scenario items, about 15 minutes.<br>Answer as "the usual you", not "the ideal you".',
+  b1:'📝 90 items', b2:'🧭 5 dims', b3:'⏱ ≈15 min', b4:'🔒 Local scoring',
+  start:'Start Test', resume:'Resume', viewLast:'View Last Result',
+  privacy:'All answers and results stay in your browser (localStorage). Nothing is uploaded.',
+  disclaimer:'For self-reflection and entertainment only — not a scientific diagnosis. Do not let four letters define you.',
+  last:'Last result', histN:'saved records',
+  q:'Q', qOf:'of', qUnit:'',
+  scale:['Strongly Disagree','Disagree','Neutral','Agree','Strongly Agree'],
+  prev:'← Prev', next:'Next →', palette:'Navigator', finish:'✨ See Result',
+  unfinished:'Some items are unanswered — jumped to the first one.',
+  kbd:'Keyboard: 1–5 to answer · ←/→ to navigate',
+  yourType:'Your Personality Type', identity:'5th Dimension · Identity',
+  dims:'Five-Dimension Profile', weakNote:'≈ Slight preference (near 50% — you switch between both styles easily)',
+  vsPrev:'vs last', traits:'Core Traits', strengths:'Strengths', blinds:'Blind Spots',
+  careers:'Career Directions', tip:'Relationship Tip', identitySec:'-A / -T Explained',
+  copy:'📋 Copy Result', card:'🖼 Save Share Card', retake:'🔄 Retake',
+  copied:'Copied to clipboard', copyFail:'Copy failed — please select the text manually',
+  cardSaved:'Share card downloaded', retakeConfirm:'Retaking clears current answers (history is kept). Continue?',
+  history:'History', histEmpty:'No history yet', drift:'Dimension drift vs previous test:',
+  footer:'MBTI·90 · Single-file frontend · Bilingual · Dark/Light themes',
+  langBtn:'中文', themeDark:'🌙', themeLight:'☀️',
+  ats:{A:'Assertive',T:'Turbulent'},
+}};
+
+/* ---------- 16 型人格详解（中英） ---------- */
+const TYPES={};
+function ty(code,nz,ne,tz,te,sz,se,bz,be,cz,ce,pz,pe){
+  TYPES[code]={nick:[nz,ne],trait:[tz,te],str:[sz,se],blind:[bz,be],career:[cz,ce],tip:[pz,pe]};
+}
+ty('INTJ','建筑师','Architect',
+  '独立的战略家，凡事讲体系与长远布局，对自己和世界都有高标准。',
+  'Independent strategist who thinks in systems and long-range plans, with high standards for self and the world.',
+  ['洞察本质、规划长远','独立自驱、执行坚定','学习快、举一反三'],
+  ['Sees underlying patterns; plans long-term','Self-driven and decisive','Learns fast, transfers knowledge'],
+  ['显得高冷疏离','对低效缺乏耐心','容易忽视他人情绪'],
+  ['Can seem aloof','Impatient with inefficiency','Overlooks others\' feelings'],
+  ['战略咨询','系统架构','科研','投资分析'],
+  ['Strategy consulting','Systems architecture','Research','Investment analysis'],
+  '把「我认为」换成「你感觉如何」，关系会顺滑很多。',
+  'Swap "I think" for "how do you feel" and relationships get smoother.');
+ty('INTP','逻辑学家','Logician',
+  '好奇的分析者，热衷拆解概念找漏洞，脑中永远有下一个「为什么」。',
+  'Curious analyst who loves dissecting concepts; always has a next "why".',
+  ['逻辑严密、善于抽象建模','客观中立不站队','创意与脑洞源源不断'],
+  ['Rigorous logic, abstract modeling','Objective and impartial','Endless original ideas'],
+  ['想得多做得少','忽视日常琐事','表达过于直白'],
+  ['Overthinks, under-executes','Neglects daily chores','Overly blunt'],
+  ['算法研究','哲学','数据科学','游戏设计'],
+  ['Algorithm research','Philosophy','Data science','Game design'],
+  '给灵感设个截止日期——完成比完美更有趣。',
+  'Give ideas a deadline — done is more fun than perfect.');
+ty('ENTJ','指挥官','Commander',
+  '天生领导者，目标感极强，擅长把混乱的资源编成进攻阵型。',
+  'Born leader with fierce goal-drive, organizing chaos into formation.',
+  ['决断果敢、推进力强','战略眼光、组织高效','抗压能力强'],
+  ['Decisive, strong execution','Strategic, efficient organizer','Thrives under pressure'],
+  ['强势压人','不耐烦听慢节奏','忽略情感成本'],
+  ['Steamrolls others','Impatient with slower paces','Ignores emotional cost'],
+  ['企业管理','创业','项目负责人','律师'],
+  ['Management','Entrepreneurship','Program leadership','Law'],
+  '赢下争论之前，先确认对方还想不想跟你说话。',
+  'Before winning the argument, check they still want to talk to you.');
+ty('ENTP','辩论家','Debater',
+  '思维敏捷的挑战者，靠质疑一切既定规则获得快乐与灵感。',
+  'Quick-witted challenger who gains joy and ideas from questioning every rule.',
+  ['头脑风暴机器','适应力与说服力强','敢想敢试'],
+  ['Brainstorm machine','Adaptable and persuasive','Dares to try'],
+  ['三分钟热度','爱抬杠伤感情','讨厌收尾细节'],
+  ['Fades after the spark','Argues for sport','Hates finishing details'],
+  ['产品创新','风险投资','营销创意','脱口秀'],
+  ['Product innovation','Venture capital','Creative marketing','Comedy'],
+  '把「辩赢」的精力分一半给「做完」。',
+  'Spend half your "win the debate" energy on "ship it".');
+ty('INFJ','提倡者','Advocate',
+  '安静而坚定的理想主义者，洞察人心，为意义感而活。',
+  'Quiet, determined idealist who reads people and lives for meaning.',
+  ['深度共情与洞察','有原则、有韧性','表达有感染力'],
+  ['Deep empathy and insight','Principled and resilient','Moving expressiveness'],
+  ['过度自我牺牲','想太多而内耗','对批评敏感'],
+  ['Over-sacrifices','Rumination burnout','Sensitive to criticism'],
+  ['心理咨询','写作','教育','公益策划'],
+  ['Counseling','Writing','Education','Nonprofit design'],
+  '照顾世界之前，先给自己留一格电。',
+  'Charge your own battery before saving the world.');
+ty('INFP','调停者','Mediator',
+  '温柔的浪漫主义者，内心有一整套价值宇宙，追求真实与共鸣。',
+  'Gentle romantic with an inner value-universe, seeking authenticity and resonance.',
+  ['创造力与共情力','忠于价值观','治愈系倾听者'],
+  ['Creative and empathic','True to values','Healing listener'],
+  ['理想化易失落','回避冲突','情绪化时拖延'],
+  ['Idealism brings letdowns','Avoids conflict','Procrastinates when emotional'],
+  ['写作','艺术创作','心理','用户体验'],
+  ['Writing','Art','Psychology','UX'],
+  '世界不完美，但你的作品可以先把美好落地。',
+  'The world is imperfect; let your work land the beauty first.');
+ty('ENFJ','主人公','Protagonist',
+  '有感染力的引路人，天生会点燃别人，把团队拧成一股绳。',
+  'Charismatic guide who ignites others and binds teams together.',
+  ['鼓舞与凝聚人心','沟通协调高手','责任感强'],
+  ['Inspires and unites','Master communicator','Deeply responsible'],
+  ['过度为别人负责','忽视自身需求','太在意评价'],
+  ['Over-owns others\' problems','Neglects own needs','Cares too much about approval'],
+  ['教师','人力资源','公关','团队教练'],
+  ['Teaching','HR','PR','Team coaching'],
+  '你不是所有人的充电宝，先给自己插上电。',
+  'You\'re not everyone\'s power bank — plug yourself in first.');
+ty('ENFP','竞选者','Campaigner',
+  '热情四射的自由灵魂，看谁都能看到闪光点，点子像烟花一样绽放。',
+  'Radiant free spirit who sees sparkle in everyone; ideas bloom like fireworks.',
+  ['感染力与热情','联想创意丰富','快速与人建立连接'],
+  ['Infectious enthusiasm','Rich associative creativity','Connects with people fast'],
+  ['难以专注收尾','过度承诺','情绪起伏大'],
+  ['Hard to finish','Overcommits','Mood swings'],
+  ['品牌创意','主持','社群运营','旅行策划'],
+  ['Brand creative','Hosting','Community ops','Travel design'],
+  '给最热爱的那件事一个专属时段，其余烟花随缘。',
+  'Give your one true passion a fixed slot; let other fireworks be free.');
+ty('ISTJ','物流师','Logistician',
+  '可靠的事实守护者，说到做到，秩序与责任刻在骨子里。',
+  'Dependable guardian of facts; order and duty are in the bones.',
+  ['严谨可靠、执行稳定','细节记忆控','守承诺'],
+  ['Rigorous, steady execution','Detail memory','Keeps promises'],
+  ['固执守旧','不善表达情感','对变化适应慢'],
+  ['Rigid','Undemonstrative','Slow to adapt'],
+  ['审计','运维','法务','项目管理'],
+  ['Audit','Operations','Legal','Project management'],
+  '偶尔试试计划外的惊喜，世界不会塌。',
+  'Try an off-plan surprise now and then — the world won\'t collapse.');
+ty('ISFJ','守卫者','Defender',
+  '温暖的幕后英雄，默默把一切安排妥当，记得每个人的小事。',
+  'Warm behind-the-scenes hero who quietly arranges everything and remembers everyone\'s little things.',
+  ['体贴入微','踏实负责','忠诚稳定'],
+  ['Thoughtful care','Grounded duty','Loyal and steady'],
+  ['不懂拒绝','委屈自己','害怕冲突与变化'],
+  ['Can\'t say no','Self-neglect','Fears conflict and change'],
+  ['护理','行政','客户服务','幼教'],
+  ['Nursing','Administration','Customer care','Early education'],
+  '「不」也是一个完整的句子。',
+  '"No" is a complete sentence.');
+ty('ESTJ','总经理','Executive',
+  '秩序的化身，擅长立规矩、抓落实，让组织像钟表一样运转。',
+  'Order incarnate; sets rules, drives execution, runs orgs like clockwork.',
+  ['组织管理力强','果断务实','可靠顶梁柱'],
+  ['Strong organizer','Decisive and practical','Rock-solid'],
+  ['控制欲强','缺乏弹性','忽视个体感受'],
+  ['Controlling','Inflexible','Overlooks individual feelings'],
+  ['行政管理','军警','供应链','运营总监'],
+  ['Administration','Military & police','Supply chain','Operations director'],
+  '规则之外留一点人情缝隙，团队更耐用。',
+  'Leave a little human slack in the rules; teams last longer.');
+ty('ESFJ','执政官','Consul',
+  '热心的社交粘合剂，让每个人都宾至如归，是团队的气氛担当。',
+  'Warm social glue who makes everyone feel at home; the vibe-keeper of any group.',
+  ['亲和热心','组织活动一把手','关注他人需求'],
+  ['Warm and approachable','Great event organizer','Attuned to needs'],
+  ['太在意他人眼光','八卦边界感弱','难接受批评'],
+  ['Approval-hungry','Gossip boundary slips','Takes criticism hard'],
+  ['活动策划','医护','销售','社区管理'],
+  ['Events','Healthcare','Sales','Community management'],
+  '别人喜不喜欢你，不该是你唯一的 KPI。',
+  'Being liked shouldn\'t be your only KPI.');
+ty('ISTP','鉴赏家','Virtuoso',
+  '冷静的动手派，拆什么都想看看内部构造，危机时刻最靠谱。',
+  'Cool hands-on tinkerer who wants to see inside everything; most reliable in a crisis.',
+  ['动手解决问题','临危不乱','上手工具极快'],
+  ['Hands-on problem solving','Calm in crisis','Picks up tools fast'],
+  ['情感表达省电模式','承诺恐惧','冒险过头'],
+  ['Emotions on power-save','Commitment-shy','Over-risky'],
+  ['工程师','机械','应急响应','安全测试'],
+  ['Engineering','Mechanics','Emergency response','Security testing'],
+  '偶尔把「我在」说出口，比修好十件东西更暖。',
+  'Saying "I\'m here" out loud beats fixing ten things.');
+ty('ISFP','探险家','Adventurer',
+  '安静的美学家，活在当下的感官与心情里，用作品代替宣言。',
+  'Quiet aesthete living in present senses and moods, speaking through work, not manifestos.',
+  ['审美与艺术感','随和包容','灵活应变'],
+  ['Aesthetic sense','Easygoing tolerance','Flexible'],
+  ['回避长期规划','情绪内藏','容易自我怀疑'],
+  ['Avoids long-term plans','Hides feelings','Self-doubt'],
+  ['设计','摄影','手作','烹饪艺术'],
+  ['Design','Photography','Crafts','Culinary arts'],
+  '你的敏感是天赋不是缺陷，给它一个出口。',
+  'Your sensitivity is a feature, not a bug — give it an outlet.');
+ty('ESTP','企业家','Entrepreneur',
+  '行动派玩家，反应快胆子大，规则是用来现场突破的。',
+  'Action-first player with quick reflexes and bold nerves; rules are meant to be broken live.',
+  ['临场反应快','谈判与说服','敢闯敢拼'],
+  ['Fast on the spot','Negotiation and persuasion','Bold and daring'],
+  ['冲动短视','忽视他人情绪','耐不住枯燥'],
+  ['Impulsive short-sight','Misses feelings','Can\'t stand boredom'],
+  ['销售','创业','体育','危机公关'],
+  ['Sales','Startups','Sports','Crisis PR'],
+  '冲之前数三秒，能省掉三次道歉。',
+  'Count to three before charging; it saves three apologies.');
+ty('ESFP','表演者','Entertainer',
+  '行走的快乐源泉，走到哪亮到哪，人生就是一场即兴演出。',
+  'A walking source of joy who lights up every room; life is an improv show.',
+  ['气氛担当','观察力敏锐','慷慨热心'],
+  ['Vibe master','Sharp observer','Generous and warm'],
+  ['逃避严肃话题','冲动消费','难坚持长期目标'],
+  ['Dodges serious talks','Impulse spending','Struggles with long goals'],
+  ['演艺','主持','旅游体验','直播带货'],
+  ['Performing','Hosting','Travel experience','Live commerce'],
+  '快乐也要记账：给未来的自己留一份存款。',
+  'Budget the joy too — save some for future you.');
+
+/* ---------- 第五维 A/T 解读 ---------- */
+const AT_INFO={
+  A:{zh:'自信稳定、抗压强、较少内耗，犯错后翻篇快；但可能低估风险、忽视需要改进的信号。',
+     en:'Self-assured, stress-resistant, low rumination, quick to move on; may underestimate risks and miss signals to improve.'},
+  T:{zh:'敏感自省、追求进步、对风险警觉，改进动力强；但容易焦虑内耗、在意他人评价。',
+     en:'Sensitive, self-reflective, improvement-driven and risk-alert; prone to anxiety and approval-seeking.'},
+};
+
+/* ---------- 状态与持久化 ---------- */
+const LS='mbti90_v1';
+const ORDER=questionOrder();
+let S={lang:'zh',theme:'dark',answers:{},idx:0,screen:'home',history:[],palette:false};
+function load(){
+  try{
+    const raw=localStorage.getItem(LS);
+    if(raw){ const o=JSON.parse(raw); if(o&&typeof o==='object') S=Object.assign(S,o); }
+  }catch(e){}
+  try{
+    const u=new URLSearchParams(location.search);
+    if(u.get('lang')==='en'||u.get('lang')==='zh') S.lang=u.get('lang');
+    if(u.get('theme')==='light'||u.get('theme')==='dark') S.theme=u.get('theme');
+  }catch(e){}
+  if(!S.answers||typeof S.answers!=='object') S.answers={};
+  if(!Array.isArray(S.history)) S.history=[];
+  if(!(S.idx>=0&&S.idx<ORDER.length)) S.idx=0;
+  if(!['home','quiz','result'].includes(S.screen)) S.screen='home';
+  if(S.screen==='result'&&!scoreAnswers(S.answers).complete) S.screen='home';
+}
+function save(){ try{ localStorage.setItem(LS,JSON.stringify(S)); }catch(e){} }
+const L=k=>UI[S.lang][k];
+const bi=p=>p[S.lang==='zh'?0:1];
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+
+/* ---------- 渲染 ---------- */
+const app=document.getElementById('app');
+function topbar(){
+  return `<div class="topbar">
+    <div class="brand"><span class="dot"></span>🧭 ${esc(L('title'))} <span class="chip hot">${esc(L('tag'))}</span></div>
+    <div class="topbtns">
+      <button class="iconbtn" data-act="lang">${esc(L('langBtn'))}</button>
+      <button class="iconbtn" data-act="theme">${S.theme==='dark'?L('themeLight'):L('themeDark')}</button>
+    </div></div>`;
+}
+function render(){
+  document.documentElement.dataset.theme=S.theme;
+  document.documentElement.lang=S.lang==='zh'?'zh-CN':'en';
+  document.title=(S.screen==='result'?scoreAnswers(S.answers).type+' · ':'')+L('title')+' · '+L('tag');
+  let html=topbar();
+  if(S.screen==='home') html+=renderHome();
+  else if(S.screen==='quiz') html+=renderQuiz();
+  else html+=renderResult();
+  html+=`<div class="footer">${esc(L('footer'))}<br><a href="https://mbti.zzurvanaes.info/">mbti.zzurvanaes.info</a></div>`;
+  app.innerHTML=html;
+}
+function renderHome(){
+  const sc=scoreAnswers(S.answers);
+  const resumeBtn=(sc.answered>0&&!sc.complete)
+    ?`<button class="btn" data-act="resume">${esc(L('resume'))}（${sc.answered}/90）</button>`:'';
+  const startBtn=sc.answered>0&&!sc.complete
+    ?`<button class="btn ghost" data-act="start">${esc(L('start'))}</button>`
+    :`<button class="btn" data-act="start">${esc(L('start'))}</button>`;
+  const lastBtn=S.history.length
+    ?`<button class="btn ghost" data-act="last">${esc(L('viewLast'))}</button>`:'';
+  const last=S.history[0]
+    ?`<div class="lastresult">${esc(L('last'))}：<b>${esc(S.history[0].type)}</b> · ${esc(L('histN'))} ${S.history.length}</div>`:'';
+  return `<div class="panel hero anim">
+    <h1>${esc(L('title'))}</h1>
+    <div class="sub">${L('heroSub')}</div>
+    <div class="badges">
+      <span class="chip hot">${esc(L('b1'))}</span><span class="chip hot">${esc(L('b2'))}</span>
+      <span class="chip">${esc(L('b3'))}</span><span class="chip">${esc(L('b4'))}</span>
+    </div>
+    <div>${resumeBtn}${startBtn}${lastBtn}</div>
+    ${last}
+    <div class="privacy">🔒 ${esc(L('privacy'))}</div>
+    <div class="privacy">⚠️ ${esc(L('disclaimer'))}</div>
+  </div>`;
+}
+function renderQuiz(){
+  const sc=scoreAnswers(S.answers);
+  const qid=ORDER[S.idx], q=Q[qid];
+  const cur=S.answers[qid];
+  const pct=Math.round(sc.answered/90*100);
+  const scale=L('scale');
+  const lks=[1,2,3,4,5].map(v=>
+    `<button class="lk${cur===v?' sel':''}" data-act="answer" data-v="${v}"><span class="k">${v}</span>${esc(scale[v-1])}</button>`).join('');
+  const palette=S.palette?`<div class="palette anim">${ORDER.map((id,i)=>
+    `<button class="pd${S.answers[id]!=null?' done':''}${i===S.idx?' cur':''}" data-act="jump" data-i="${i}">${i+1}</button>`).join('')}</div>`:'';
+  const finish=sc.complete?`<div class="finishbar anim"><button class="btn" data-act="finish">${esc(L('finish'))}</button></div>`:'';
+  const qLabel=S.lang==='zh'?`${L('q')} <b>${S.idx+1}</b> ${L('qOf')} 90 ${L('qUnit')}`:`${L('q')} <b>${S.idx+1}</b> ${L('qOf')} 90`;
+  return `<div class="quizhead">
+      <div class="qmeta"><span>${qLabel}</span><span>${sc.answered}/90 · ${pct}%</span></div>
+      <div class="ptrack"><div class="pfill" style="width:${pct}%"></div></div>
+    </div>
+    <div class="panel qcard anim" id="qcard">${esc(S.lang==='zh'?q.zh:q.en)}</div>
+    <div class="likert">${lks}</div>
+    <div class="qnav">
+      <button class="btn ghost small" data-act="prev" ${S.idx===0?'disabled':''}>${esc(L('prev'))}</button>
+      <button class="btn ghost small" data-act="palette">${esc(L('palette'))}${S.palette?' ▲':' ▼'}</button>
+      <button class="btn ghost small" data-act="next" ${S.idx===ORDER.length-1?'disabled':''}>${esc(L('next'))}</button>
+    </div>
+    ${palette}${finish}
+    <div class="kbdhint">${esc(L('kbd'))}</div>`;
+}
+function dimBar(dim,d,prev){
+  const posWin=d.pct>=50;
+  const names=S.lang==='zh'?dim.zh:dim.en;
+  const left=`<span class="side ${posWin?'win':'lose'}"><span class="pct">${dim.pos} ${d.pct}%</span> ${esc(names[0])}</span>`;
+  const right=`<span class="side ${posWin?'lose':'win'}">${esc(names[1])} <span class="pct">${dim.neg} ${Math.round((100-d.pct)*10)/10}%</span></span>`;
+  const fill=posWin
+    ?`<div class="dfill${d.weak?' weak':''}" style="left:0;width:${d.pct}%"></div>`
+    :`<div class="dfill${d.weak?' weak':''}" style="right:0;width:${100-d.pct}%"></div>`;
+  let drift='';
+  if(prev&&prev.pcts&&prev.pcts[dim.key]!=null){
+    const delta=Math.round((d.pct-prev.pcts[dim.key])*10)/10;
+    if(delta!==0) drift=`<span class="drift">（${esc(L('vsPrev'))} ${delta>0?'+':''}${delta}）</span>`;
+  }
+  return `<div class="dimrow">
+    <div class="dimlabels">${left}${right}</div>
+    <div class="dtrack">${fill}</div>
+    ${d.weak?`<div class="dimnote">${esc(L('weakNote'))}</div>`:''}
+    ${drift?`<div class="dimnote" style="color:var(--sub)">${drift}</div>`:''}
+  </div>`;
+}
+function renderResult(){
+  const sc=scoreAnswers(S.answers);
+  const t=TYPES[sc.core], prev=S.history[1]||null;
+  const bars=DIMS.map(dim=>dimBar(dim,sc.dims[dim.key],prev)).join('');
+  const li=(arr,cls)=>`<ul class="list ${cls||''}">${arr.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`;
+  const at=AT_INFO[sc.identity];
+  const hist=S.history.length?S.history.map((h,i)=>{
+    const dt=new Date(h.t).toLocaleString(S.lang==='zh'?'zh-CN':'en-US',{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'});
+    const p=DIMS.map(d=>`${d.key} ${h.pcts[d.key]}%`).join(' · ');
+    return `<div class="histrow"><span class="ht">${esc(h.type)}</span><span class="hd">${esc(dt)}${i===0?' ★':''}</span><span class="hp">${esc(p)}</span></div>`;
+  }).join(''):`<div class="muted">${esc(L('histEmpty'))}</div>`;
+  return `<div class="panel typehead anim">
+      <div class="muted">${esc(L('yourType'))}</div>
+      <div class="typecode">${esc(sc.type)}</div>
+      <div class="typenick">${esc(bi(t.nick))}</div>
+      <div class="typeid"><span class="chip hot">${esc(L('identity'))}：${esc(L('ats')[sc.identity])}</span></div>
+    </div>
+    <h2 class="sec">${esc(L('dims'))}</h2>
+    <div class="panel">${bars}</div>
+    <h2 class="sec">${esc(L('traits'))}</h2>
+    <div class="panel trait">${esc(bi(t.trait))}</div>
+    <h2 class="sec">${esc(L('strengths'))}</h2>
+    <div class="panel">${li(bi(t.str))}</div>
+    <h2 class="sec">${esc(L('blinds'))}</h2>
+    <div class="panel">${li(bi(t.blind),'blind')}</div>
+    <h2 class="sec">${esc(L('careers'))}</h2>
+    <div class="panel">${bi(t.career).map(c=>`<span class="chip hot">${esc(c)}</span>`).join('')}</div>
+    <h2 class="sec">${esc(L('tip'))}</h2>
+    <div class="tipbox">💡 ${esc(bi(t.tip))}</div>
+    <h2 class="sec">${esc(L('identitySec'))}</h2>
+    <div class="panel trait">${esc(S.lang==='zh'?at.zh:at.en)}</div>
+    <div class="actions">
+      <button class="btn" data-act="copy">${esc(L('copy'))}</button>
+      <button class="btn ghost" data-act="card">${esc(L('card'))}</button>
+      <button class="btn ghost" data-act="retake">${esc(L('retake'))}</button>
+    </div>
+    <h2 class="sec">${esc(L('history'))}（${S.history.length}）</h2>
+    <div class="panel">${hist}</div>
+    <div class="footer">⚠️ ${esc(L('disclaimer'))}</div>`;
+}
+
+/* ---------- 交互动作 ---------- */
+let advTimer=null;
+function toast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.classList.add('show');
+  clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove('show'),2200);
+}
+function go(i){ S.idx=Math.max(0,Math.min(ORDER.length-1,i)); save(); render(); }
+function answer(v){
+  const qid=ORDER[S.idx];
+  S.answers[qid]=v; save(); render();
+  clearTimeout(advTimer);
+  advTimer=setTimeout(()=>{
+    const sc=scoreAnswers(S.answers);
+    if(S.idx<ORDER.length-1) go(S.idx+1);
+    else if(sc.complete) finish();
+    else{ const first=ORDER.findIndex(id=>S.answers[id]==null); if(first>=0){ go(first); toast(L('unfinished')); } }
+  },280);
+}
+function finish(){
+  const sc=scoreAnswers(S.answers);
+  if(!sc.complete){
+    const first=ORDER.findIndex(id=>S.answers[id]==null);
+    if(first>=0){ go(first); toast(L('unfinished')); }
+    return;
+  }
+  const pcts={}; DIMS.forEach(d=>pcts[d.key]=sc.dims[d.key].pct);
+  S.history.unshift({t:Date.now(),type:sc.type,pcts,ans:Object.assign({},S.answers)});
+  if(S.history.length>20) S.history.length=20;
+  S.screen='result'; S.palette=false; save(); render(); window.scrollTo(0,0);
+}
+function shareText(){
+  const sc=scoreAnswers(S.answers), t=TYPES[sc.core];
+  const lines=DIMS.map(d=>{
+    const dd=sc.dims[d.key], nm=S.lang==='zh'?d.zh:d.en;
+    return `${d.pos} ${nm[0]} ${dd.pct}% ↔ ${d.neg} ${nm[1]} ${Math.round((100-dd.pct)*10)/10}%${dd.weak?' ≈':''}`;
+  });
+  return (S.lang==='zh'
+    ?`【MBTI 90题·五维度】\n我的类型：${sc.type} · ${bi(t.nick)}\n`
+    :`[MBTI 90-item · 5 dimensions]\nMy type: ${sc.type} · ${bi(t.nick)}\n`)
+    +lines.join('\n')+'\nhttps://mbti.zzurvanaes.info/';
+}
+function copyResult(){
+  const txt=shareText();
+  const done=()=>toast(L('copied'));
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(done).catch(()=>fallbackCopy(txt,done));
+  }else fallbackCopy(txt,done);
+}
+function fallbackCopy(txt,done){
+  try{
+    const ta=document.createElement('textarea');
+    ta.value=txt; ta.style.position='fixed'; ta.style.opacity='0';
+    document.body.appendChild(ta); ta.select();
+    const ok=document.execCommand('copy'); document.body.removeChild(ta);
+    ok?done():toast(L('copyFail'));
+  }catch(e){ toast(L('copyFail')); }
+}
+/* ---------- Canvas 分享卡（1080×1080，浏览器内生成） ---------- */
+function saveCard(){
+  const sc=scoreAnswers(S.answers), t=TYPES[sc.core];
+  const W=1080,H=1080,c=document.createElement('canvas');
+  c.width=W;c.height=H;
+  const x=c.getContext('2d');
+  const zh=S.lang==='zh';
+  /* roundRect 兼容回退（旧内核用直角矩形） */
+  const rr=(a,b,w,h,r)=>{ if(x.roundRect) x.roundRect(a,b,w,h,r); else x.rect(a,b,w,h); };
+  /* 背景：深蓝渐变 + 网格 + 光晕 */
+  const g=x.createLinearGradient(0,0,W,H);
+  g.addColorStop(0,'#070c1a'); g.addColorStop(1,'#101b3a');
+  x.fillStyle=g; x.fillRect(0,0,W,H);
+  x.strokeStyle='rgba(96,126,196,.12)'; x.lineWidth=1;
+  for(let i=0;i<=W;i+=54){ x.beginPath();x.moveTo(i,0);x.lineTo(i,H);x.stroke(); x.beginPath();x.moveTo(0,i);x.lineTo(W,i);x.stroke(); }
+  const glow=(cx,cy,r,col)=>{ const rg=x.createRadialGradient(cx,cy,0,cx,cy,r); rg.addColorStop(0,col); rg.addColorStop(1,'rgba(0,0,0,0)'); x.fillStyle=rg; x.fillRect(cx-r,cy-r,r*2,r*2); };
+  glow(160,120,420,'rgba(77,163,255,.22)'); glow(950,900,460,'rgba(124,92,255,.2)');
+  /* 顶部标签 */
+  x.fillStyle='#8fa1c7'; x.font='600 30px "Segoe UI","Microsoft YaHei",sans-serif'; x.textAlign='center';
+  x.fillText(zh?'MBTI 人格测试 · 90 题五维度':'MBTI PERSONALITY TEST · 90 ITEMS · 5 DIMS',W/2,110);
+  /* 类型大字 */
+  const tg=x.createLinearGradient(240,0,840,0);
+  tg.addColorStop(0,'#4da3ff'); tg.addColorStop(1,'#7c5cff');
+  x.fillStyle=tg; x.font='800 150px Consolas,"Courier New",monospace';
+  x.fillText(sc.type,W/2,300);
+  x.fillStyle='#e8eefc'; x.font='700 52px "Segoe UI","Microsoft YaHei",sans-serif';
+  x.fillText(bi(t.nick),W/2,380);
+  x.fillStyle='#8fa1c7'; x.font='400 28px "Segoe UI","Microsoft YaHei",sans-serif';
+  x.fillText((zh?'身份倾向：':'Identity: ')+(zh?AT_INFO[sc.identity].zh.slice(0,18)+'…':AT_INFO[sc.identity].en.slice(0,42)+'…'),W/2,432);
+  /* 五维度条 */
+  let y=500;
+  for(const d of DIMS){
+    const dd=sc.dims[d.key], nm=bi(d[zh?'zh':'en']);
+    const bx=140,bw=800,bh=26;
+    x.font='600 26px "Segoe UI","Microsoft YaHei",sans-serif';
+    x.textAlign='left'; x.fillStyle=dd.pct>=50?'#4da3ff':'#8fa1c7';
+    x.fillText(`${d.pos} ${nm[0]} ${dd.pct}%`,bx,y-10);
+    x.textAlign='right'; x.fillStyle=dd.pct<50?'#7c5cff':'#8fa1c7';
+    x.fillText(`${nm[1]} ${d.neg} ${Math.round((100-dd.pct)*10)/10}%`,bx+bw,y-10);
+    x.fillStyle='rgba(24,34,62,.9)'; x.strokeStyle='rgba(96,126,196,.4)';
+    x.beginPath(); x.roundRect(bx,y,bw,bh,13); x.fill(); x.stroke();
+    const fw=Math.max(10,bw*dd.pct/100);
+    const bg=x.createLinearGradient(bx,0,bx+bw,0);
+    if(dd.weak){ bg.addColorStop(0,'#ffb454'); bg.addColorStop(1,'#ff8a5c'); }
+    else{ bg.addColorStop(0,'#4da3ff'); bg.addColorStop(1,'#7c5cff'); }
+    x.fillStyle=bg;
+    x.beginPath();
+    if(dd.pct>=50) x.roundRect(bx,y,fw,bh,13); else x.roundRect(bx+bw-fw,y,fw,bh,13);
+    x.fill();
+    x.strokeStyle='rgba(232,238,252,.35)'; x.beginPath(); x.moveTo(bx+bw/2,y); x.lineTo(bx+bw/2,y+bh); x.stroke();
+    y+=92;
+  }
+  /* 底部 */
+  x.textAlign='center'; x.fillStyle='#8fa1c7'; x.font='400 26px "Segoe UI","Microsoft YaHei",sans-serif';
+  const dt=new Date().toLocaleDateString(zh?'zh-CN':'en-US');
+  x.fillText(dt+' · mbti.zzurvanaes.info',W/2,1010);
+  x.fillStyle='rgba(143,161,199,.6)'; x.font='400 20px "Segoe UI","Microsoft YaHei",sans-serif';
+  x.fillText(zh?'仅供自我认知参考 · 非科学诊断':'For self-reflection only · Not a diagnosis',W/2,1046);
+  /* 下载 */
+  const a=document.createElement('a');
+  a.download='mbti-'+sc.type+'.png';
+  a.href=c.toDataURL('image/png');
+  a.click();
+  toast(L('cardSaved'));
+}
+
+/* ---------- 事件委托 ---------- */
+app.addEventListener('click',e=>{
+  const el=e.target.closest('[data-act]');
+  if(!el) return;
+  const act=el.dataset.act;
+  if(act==='lang'){ S.lang=S.lang==='zh'?'en':'zh'; save(); render(); }
+  else if(act==='theme'){ S.theme=S.theme==='dark'?'light':'dark'; save(); render(); }
+  else if(act==='start'){ S.answers={}; S.idx=0; S.screen='quiz'; S.palette=false; save(); render(); window.scrollTo(0,0); }
+  else if(act==='resume'){ S.screen='quiz'; const first=ORDER.findIndex(id=>S.answers[id]==null); if(first>=0)S.idx=first; save(); render(); }
+  else if(act==='last'){ const h=S.history[0];
+      if(h&&h.ans){ S.answers=Object.assign({},h.ans); S.screen='result'; save(); render(); window.scrollTo(0,0); }
+      else if(scoreAnswers(S.answers).complete){ S.screen='result'; save(); render(); }
+    }
+  else if(act==='answer'){ answer(parseInt(el.dataset.v,10)); }
+  else if(act==='prev'){ clearTimeout(advTimer); go(S.idx-1); }
+  else if(act==='next'){ clearTimeout(advTimer); go(S.idx+1); }
+  else if(act==='jump'){ clearTimeout(advTimer); go(parseInt(el.dataset.i,10)); }
+  else if(act==='palette'){ S.palette=!S.palette; save(); render(); }
+  else if(act==='finish'){ clearTimeout(advTimer); finish(); }
+  else if(act==='copy'){ copyResult(); }
+  else if(act==='card'){ saveCard(); }
+  else if(act==='retake'){ if(confirm(L('retakeConfirm'))){ S.answers={}; S.idx=0; S.screen='quiz'; S.palette=false; save(); render(); window.scrollTo(0,0); } }
+});
+document.addEventListener('keydown',e=>{
+  if(S.screen!=='quiz') return;
+  if(e.target&&(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA')) return;
+  if(e.key>='1'&&e.key<='5'){ e.preventDefault(); answer(parseInt(e.key,10)); }
+  else if(e.key==='ArrowLeft'){ clearTimeout(advTimer); go(S.idx-1); }
+  else if(e.key==='ArrowRight'){ clearTimeout(advTimer); go(S.idx+1); }
+  else if(e.key==='Escape'&&S.palette){ S.palette=false; save(); render(); }
+});
+
+/* ---------- 启动 ---------- */
+load();
+if(/[?&]selftest=1/.test(location.search)){
+  const r=selfTest();
+  app.innerHTML=topbar()+`<div class="panel"><h2 class="sec">ENGINE SELFTEST</h2>
+    <div id="selftest-out">SELFTEST ${r.pass}/${r.pass+r.fail}${r.fail?' ❌':' ✅'}\n${r.lines.join('\n')}</div></div>`;
+  document.title='SELFTEST '+(r.fail?'FAIL':'PASS')+' '+r.pass+'/'+(r.pass+r.fail);
+}else{
+  render();
+}
+/* 无头测试钩子 */
+window.__mbti={S,save,render,answer,go,finish,scoreAnswers,questionOrder,selfTest,shareText,ORDER,Q,DIMS,TYPES};
+})();}
+/* Node 直测出口（无头测试/部署验证用） */
+if(typeof module!=='undefined'&&module.exports){
+  module.exports={DIMS,Q,PER_DIM,MAX_ABS,WEAK_BAND,questionOrder,scoreAnswers,selfTest};
+}
+</script>
+</body>
+</html>
