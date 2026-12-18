@@ -1,12 +1,12 @@
 /* MBTI 人格测试 · 无头测试（node 直跑，vm + DOM 桩，仿 snake_test 模板）
- * 用法: node tests/headless-test.cjs
- * 覆盖: 引擎 22 断言（v2 平衡计分/平局惯例/效度）+ UI 交互/结果/主题/语言/历史/分享/持久化/自测模式/指导语/v1 迁移
+ * 用法: node mbti_test.cjs
+ * 覆盖: 引擎 36 断言（v2 平衡计分/平局惯例/效度/多题库派生）+ UI 交互/结果/主题/语言/历史/分享/持久化/自测模式/指导语/v1 迁移
+ *       + 第十七轮：多题库选题 UI / 注册登入 / 个人中心 / AI 分析（fetch 桩模拟服务器）
  */
 'use strict';
 const fs = require('fs');
-const path = require('path');
 const vm = require('vm');
-const SRC = path.join(__dirname, '..', 'index.html');
+const SRC = require('path').join(__dirname, '..', 'index.html');
 const html = fs.readFileSync(SRC, 'utf8');
 const script = html.match(/<script>([\s\S]*?)<\/script>/)[1];
 
@@ -37,11 +37,17 @@ function makeEnv(opts = {}) {
     },
     set(t, k, v) { t[k] = v; return true; },
   });
+  const els = new Map();   /* 动态元素桩（autherr/pwerr/输入框），getElementById 惰性创建 */
   const documentStub = {
     title: '',
     documentElement: { dataset: {}, lang: '' },
     body: { appendChild() {}, removeChild() {} },
-    getElementById(id) { return id === 'app' ? appEl : id === 'toast' ? toastEl : null; },
+    getElementById(id) {
+      if (id === 'app') return appEl;
+      if (id === 'toast') return toastEl;
+      if (!els.has(id)) els.set(id, { innerHTML: '', value: '' });
+      return els.get(id);
+    },
     addEventListener(ev, fn) { handlers.doc[ev] = fn; },
     createElement(tag) {
       if (tag === 'canvas') return { width: 0, height: 0, getContext: () => ctxStub, toDataURL: () => 'data:image/png;base64,TEST' };
@@ -52,7 +58,7 @@ function makeEnv(opts = {}) {
   };
   const sandbox = {
     document: documentStub,
-    location: { search: opts.search || '' },
+    location: { search: opts.search || '', protocol: opts.server ? 'http:' : 'file:' },
     localStorage: {
       getItem: k => (store.has(k) ? store.get(k) : null),
       setItem: (k, v) => store.set(k, String(v)),
@@ -65,14 +71,25 @@ function makeEnv(opts = {}) {
     setTimeout(fn) { const id = ++tid; timers.set(id, fn); return id; },
     clearTimeout(id) { timers.delete(id); },
     module: { exports: {} },
+    Blob: class { constructor(parts, opt) { this.parts = parts; this.type = opt && opt.type; blobs.push(this); } },
+    URL: { createObjectURL: () => 'blob:mock', revokeObjectURL() {} },
   };
+  const blobs = [];
+  if (opts.fetch) {
+    sandbox.fetch = async (path, init) => {
+      const r = await opts.fetch(path, init || {});
+      return { status: r.status, json: async () => r.body };
+    };
+  }
   sandbox.window = { scrollTo() {} };
   vm.createContext(sandbox);
   vm.runInContext(script, sandbox);
   const api = sandbox.window.__mbti;
   return {
-    sandbox, api, appEl, toastEl, handlers, clicks, clipboard, store,
+    sandbox, api, appEl, toastEl, handlers, clicks, clipboard, store, blobs,
+    el: id => documentStub.getElementById(id),
     flush() { const fns = [...timers.values()]; timers.clear(); fns.forEach(f => f()); },
+    settle: () => new Promise(r => setImmediate(r)),
     click(act, extra) { handlers.app.click({ target: { closest: () => ({ dataset: Object.assign({ act }, extra) }) } }); },
     key(k) { handlers.doc.keydown({ key: k, preventDefault() {}, target: { tagName: 'DIV' } }); },
     html: () => appEl.innerHTML,
@@ -80,6 +97,7 @@ function makeEnv(opts = {}) {
 }
 const fillExtreme = (api, hi) => { const a = {}; api.Q.forEach(q => a[q.id] = (q.dir === 1) === hi ? 5 : 1); return a; };
 const fillAll = (api, v) => { const a = {}; api.Q.forEach(q => a[q.id] = v); return a; };
+const fillBank = (api, ids, hi) => { const a = {}; ids.forEach(id => { const q = api.Q[id]; a[id] = (q.dir === 1) === hi ? 5 : 1; }); return a; };
 
 /* ---------- 0. 静态检查 ---------- */
 ok('HTML 完整闭合', html.includes('</html>'));
@@ -93,7 +111,7 @@ ok('OG 元数据指向 mbti 子域', html.includes('og:url') && html.includes('m
   const m = { exports: {} };
   new Function('module', 'document', 'location', script)(m, undefined, undefined);
   const r = m.exports.selfTest();
-  ok('引擎自测 22/22', r.fail === 0 && r.pass === 22);
+  ok('引擎自测 36/36', r.fail === 0 && r.pass === 36);
 }
 
 /* ---------- 2. 首页 / 语言 / 主题 ---------- */
@@ -226,7 +244,7 @@ ok('OG 元数据指向 mbti 子域', html.includes('og:url') && html.includes('m
   const e3 = makeEnv({ search: '?lang=en&theme=light' });
   ok('URL 参数覆盖语言主题', e3.api.S.lang === 'en' && e3.sandbox.document.documentElement.dataset.theme === 'light');
   const e4 = makeEnv({ search: '?selftest=1' });
-  ok('selftest 模式 22/22 PASS', e4.html().includes('SELFTEST 22/22') && e4.sandbox.document.title.includes('PASS'));
+  ok('selftest 模式 36/36 PASS', e4.html().includes('SELFTEST 36/36') && e4.sandbox.document.title.includes('PASS'));
   /* 损坏存档容错 */
   const bad = new Map([['mbti90_v2', '{broken json']]);
   const e5 = makeEnv({ store: bad });
@@ -262,5 +280,214 @@ ok('OG 元数据指向 mbti 子域', html.includes('og:url') && html.includes('m
   ok('旧 v1 数据保留不删', legacy.has('mbti90_v1'));
 }
 
-console.log('\n==== ' + pass + ' PASS / ' + fail + ' FAIL ====');
-process.exit(fail ? 1 : 0);
+/* ---------- 8. 第十七轮：多题库选题 UI（游客模式） ---------- */
+{
+  const e = makeEnv();
+  ok('首页 4 张题库卡', (e.html().match(/data-act="bank"/g) || []).length === 4 && e.html().includes('选择题库'));
+  ok('默认 90 完整选中', e.api.S.bank === 'full90' && e.html().includes('90 题完整 ✓'));
+  ok('游客徽章且无帐号入口', e.html().includes('游客模式') && !e.html().includes('data-act="account"'));
+  e.click('bank', { id: 'quick28' });
+  ok('切换快测 28 题序', e.api.S.bank === 'quick28' && e.api.ORDER.length === 28);
+  e.click('start');
+  e.click('palette');
+  ok('快测题号导航 28 格', (e.html().match(/data-act="jump"/g) || []).length === 28);
+  e.click('palette');
+  e.api.S.answers = fillBank(e.api, e.api.bankItems('quick28'), false);
+  e.api.finish();
+  ok('快测四字母类型（无 A/T）', e.api.S.history[0].type === 'INFP' && e.api.S.history[0].bank === 'quick28');
+  ok('结果页 4 维度条 + 四维度标题', (e.html().match(/class="dimrow"/g) || []).length === 4 && e.html().includes('四维度倾向'));
+  ok('无第五维身份区块', !e.html().includes('-A / -T 解读') && !e.html().includes('第五维 · 身份倾向'));
+  e.api.setBank('classic48');
+  ok('48 经典题序', e.api.ORDER.length === 48);
+  e.api.S.answers = fillBank(e.api, e.api.bankItems('classic48'), false);
+  e.api.finish();
+  ok('48 结果四字母 INFP', e.api.S.history[0].type === 'INFP' && e.api.S.history[0].bank === 'classic48');
+  e.api.setBank('std60');
+  e.api.S.answers = fillBank(e.api, e.api.bankItems('std60'), false);
+  e.api.finish();
+  ok('60 标准五字母 INFP-T', e.api.S.history[0].type === 'INFP-T' && e.api.S.history[0].bank === 'std60');
+  ok('历史行带题库徽章', e.html().includes('28 题快测') && e.html().includes('48 题经典'));
+  ok('跨题库不做漂移对比', !e.html().includes('较上次'));
+  ok('分享文案带题库名', e.api.shareText().includes('60 题标准') && e.api.shareText().includes('INFP-T'));
+  e.api.setBank('full90');
+  e.click('last');
+  ok('查看上次结果还原其题库', e.api.S.bank === 'std60' && e.api.ORDER.length === 60 && e.api.S.screen === 'result');
+  const eU = makeEnv({ search: '?bank=std60' });
+  ok('URL bank 参数', eU.api.S.bank === 'std60' && eU.api.ORDER.length === 60);
+  const eR = makeEnv({ store: e.store });
+  ok('重载恢复题库选择', eR.api.S.bank === 'std60');
+  const eC = makeEnv();
+  eC.click('start'); eC.click('answer', { v: '4' }); eC.flush();
+  eC.api.setBank('quick28');
+  ok('切换题库清空作答', Object.keys(eC.api.S.answers).length === 0 && eC.api.S.idx === 0);
+  eC.api.S.answers = fillBank(eC.api, eC.api.bankItems('quick28'), true);
+  eC.api.finish();
+  eC.click('card');
+  ok('快测分享卡四字母文件名', eC.clicks.length === 1 && /^mbti-[EISNTFJP]{4}\.png$/.test(eC.clicks[0].download));
+  const eB = makeEnv({ confirm: false });
+  eB.click('start'); eB.click('answer', { v: '5' }); eB.flush();
+  eB.click('bank', { id: 'quick28' });
+  ok('有进度切库须确认（拒绝则保留）', eB.api.S.bank === 'full90' && Object.keys(eB.api.S.answers).length === 1);
+}
+
+/* ---------- 9. 第十七轮：服务器模式（fetch 桩）probe/注册登入/个人中心/AI ---------- */
+function mockServer(opts = {}) {
+  const state = { users: new Map(), session: null, results: [], aiMode: opts.aiMode || 'job', jobPolls: 0, calls: [] };
+  const json = (status, body) => ({ status, body });
+  const wire = e => ({ id: e.id, ts: e.t, type: e.type, pcts: e.pcts, cons: e.cons, v: e.v, bank: e.bank, ans: e.ans, aiText: e.aiText || null });
+  state.fetch = async (path, init) => {
+    const method = init.method || 'GET';
+    state.calls.push({ path, method });
+    const body = init.body ? JSON.parse(init.body) : null;
+    if (path === '/api/health') return json(200, { ok: true, accounts: true, ai: true });
+    if (path === '/api/auth/me') return state.session ? json(200, { user: { username: state.session } }) : json(401, { error: 'unauthorized' });
+    if (path === '/api/auth/register' && method === 'POST') {
+      if (state.users.has(body.username)) return json(409, { error: 'taken' });
+      state.users.set(body.username, body.password); state.session = body.username;
+      return json(200, { user: { username: body.username } });
+    }
+    if (path === '/api/auth/login' && method === 'POST') {
+      if (state.users.get(body.username) !== body.password) return json(401, { error: 'badcreds' });
+      state.session = body.username; return json(200, { user: { username: body.username } });
+    }
+    if (path === '/api/auth/logout') { state.session = null; return json(200, { ok: true }); }
+    if (path === '/api/auth/password' && method === 'POST') {
+      if (!state.session) return json(401, { error: 'unauthorized' });
+      if (state.users.get(state.session) !== body.old) return json(400, { error: 'oldpw' });
+      state.users.set(state.session, body.pw); return json(200, { ok: true });
+    }
+    if (path === '/api/auth/account' && method === 'DELETE') {
+      if (!state.session) return json(401, { error: 'unauthorized' });
+      state.users.delete(state.session);
+      state.results = state.results.filter(r => r.user !== state.session);
+      state.session = null; return json(200, { ok: true });
+    }
+    if (path === '/api/results' && method === 'GET') {
+      if (!state.session) return json(401, { error: 'unauthorized' });
+      return json(200, { results: state.results.filter(r => r.user === state.session).map(r => wire(r.entry)) });
+    }
+    if (path === '/api/results' && method === 'POST') {
+      if (!state.session) return json(401, { error: 'unauthorized' });
+      const mine = state.results.filter(r => r.user === state.session);
+      const ex = mine.find(r => r.entry.id === body.id);
+      if (ex) ex.entry = body;
+      else {
+        if (mine.length >= 200) return json(409, { error: 'quota_full' });
+        state.results.push({ user: state.session, entry: body });
+      }
+      return json(200, { ok: true });
+    }
+    if (path.startsWith('/api/results/') && method === 'DELETE') {
+      const id = decodeURIComponent(path.slice('/api/results/'.length));
+      state.results = state.results.filter(r => !(r.user === state.session && r.entry.id === id));
+      return json(200, { ok: true });
+    }
+    if (path === '/api/ai' && method === 'POST') {
+      state.lastAiBody = body;
+      if (state.aiMode === 'cooldown') return json(429, { error: 'cooldown', retryAfter: 12 });
+      if (state.aiMode === 'down') return json(503, { error: 'ollama_unavailable' });
+      if (state.aiMode === 'cached') return json(200, { cached: true, text: '缓存解读文本' });
+      state.jobPolls = 0; return json(200, { job: 'j1' });
+    }
+    if (path.startsWith('/api/ai/job')) {
+      state.jobPolls++;
+      if (state.jobPolls === 1) return json(200, { status: 'running', text: '分析中…' });
+      return json(200, { status: 'done', text: 'AI 完整解读：你是……' });
+    }
+    return json(404, { error: 'notfound' });
+  };
+  return state;
+}
+
+(async () => {
+  const srv = mockServer();
+  const e = makeEnv({ server: true, fetch: srv.fetch });
+  await e.settle();
+  ok('probe 点亮帐号/AI 能力', e.api.SERVER.accounts === true && e.api.SERVER.ai === true);
+  ok('顶栏出现登入入口', e.html().includes('data-act="account"'));
+  const g = makeEnv();
+  await g.settle();
+  ok('游客/file:// 永不触网', g.api.SERVER.accounts === false && !g.html().includes('data-act="account"'));
+  /* 本地校验（不发请求） */
+  let r = await e.api.authSubmit('register', 'x!', 'longenough1', 'longenough1');
+  ok('非法用户名本地拦截', r.ok === false && r.err === 'err_username');
+  r = await e.api.authSubmit('register', 'alice', 'short', 'short');
+  ok('短密码本地拦截', r.err === 'err_password');
+  r = await e.api.authSubmit('register', 'alice', 'password123', 'password124');
+  ok('确认密码不一致本地拦截', r.err === 'err_confirm');
+  /* 游客记录 → 注册合并上云 */
+  e.click('start');
+  e.api.S.answers = fillExtreme(e.api, true);
+  e.api.finish();
+  const guestId = e.api.S.history[0].id;
+  r = await e.api.authSubmit('register', 'alice', 'password123', 'password123');
+  ok('注册成功进入个人中心', r.ok === true && e.api.S.user === 'alice' && e.api.S.screen === 'me');
+  ok('游客记录合并上云（幂等 id）', r.merged === 1 && srv.results.length === 1 && srv.results[0].entry.id === guestId);
+  ok('个人中心统计与记录行', e.html().includes('个人中心') && e.html().includes('累计测验') && e.html().includes('data-act="meView"'));
+  /* 重载自动恢复登入 */
+  const e2 = makeEnv({ server: true, fetch: srv.fetch });
+  await e2.settle();
+  ok('重载自动恢复登入与云端记录', e2.api.S.user === 'alice' && e2.api.S.history.length === 1 && e2.api.S.history[0].id === guestId);
+  r = await e.api.authSubmit('register', 'alice', 'password123', 'password123');
+  ok('重复用户名 err_taken', r.ok === false && r.err === 'err_taken');
+  r = await e.api.authSubmit('login', 'alice', 'wrongpass1');
+  ok('错误密码 err_badcreds', r.err === 'err_badcreds');
+  /* 个人中心查看/返回 */
+  e.click('meView', { id: guestId });
+  ok('个人中心查看还原结果', e.api.S.screen === 'result' && e.api.S.bank === 'full90');
+  /* AI：job 轮询打字机 → done 落库上云 */
+  e.click('ai');
+  await e.settle();
+  ok('AI 发起并 running', e.api.S.ai && e.api.S.ai.status === 'running' && e.html().includes('AI 正在分析'));
+  e.flush(); await e.settle();
+  ok('轮询部分文本打字机', e.api.S.ai.text === '分析中…' && e.html().includes('cursor'));
+  e.flush(); await e.settle();
+  ok('AI done 并写入历史', e.api.S.ai.status === 'done' && e.api.S.history[0].aiText && e.api.S.history[0].aiText.includes('AI 完整解读'));
+  ok('AI 文本推送云端', srv.results[0].entry.aiText && srv.results[0].entry.aiText.includes('AI 完整解读'));
+  srv.aiMode = 'cooldown'; e.click('ai'); await e.settle();
+  ok('AI 冷却 429 提示', e.api.S.ai === null && e.toastEl.textContent.includes('12 秒'));
+  srv.aiMode = 'down'; e.click('ai'); await e.settle();
+  ok('AI 不可用提示', e.toastEl.textContent.includes('暂不可用'));
+  srv.aiMode = 'cached'; e.click('ai'); await e.settle();
+  ok('AI 缓存命中即时返回', e.api.S.ai.status === 'done' && e.api.S.ai.text === '缓存解读文本' && e.toastEl.textContent.includes('缓存'));
+  srv.aiMode = 'job'; e.click('aiRegen'); await e.settle();
+  ok('重新生成带 force 跳过缓存', srv.lastAiBody && srv.lastAiBody.force === true);
+  e.flush(); await e.settle(); e.flush(); await e.settle();
+  ok('force 重新生成完成', e.api.S.ai.status === 'done' && e.api.S.ai.text.includes('AI 完整解读'));
+  /* 改密 / 导出 / 删记录 / 登出 */
+  e.click('account');
+  e.el('pwOld').value = 'wrongpass1'; e.el('pwNew').value = 'newpassword1';
+  e.click('pwChange'); await e.settle();
+  ok('旧密码错误提示', e.el('pwerr').innerHTML.includes('当前密码错误'));
+  e.el('pwOld').value = 'password123';
+  e.click('pwChange'); await e.settle();
+  ok('修改密码成功', e.toastEl.textContent.includes('密码已修改') && srv.users.get('alice') === 'newpassword1');
+  e.click('meExport');
+  ok('导出 JSON 下载', e.clicks.some(c => c.download === 'mbti-results.json') && e.blobs.length === 1 && JSON.parse(e.blobs[0].parts[0]).results.length === 1);
+  e.click('meDel', { id: guestId }); await e.settle();
+  ok('删除记录同步云端', e.api.S.history.length === 0 && srv.results.length === 0);
+  e.click('logout'); await e.settle();
+  ok('登出清空本机镜像', e.api.S.user === null && e.api.S.history.length === 0 && e.api.S.screen === 'home' && srv.session === null);
+  r = await e.api.authSubmit('login', 'alice', 'newpassword1');
+  ok('重新登入成功', r.ok === true && e.api.S.user === 'alice');
+  /* 游客 AI 提示 + 登入页表单流 + 注销 */
+  const srv3 = mockServer();
+  const e3 = makeEnv({ server: true, fetch: srv3.fetch });
+  await e3.settle();
+  e3.click('start');
+  e3.api.S.answers = fillExtreme(e3.api, true);
+  e3.api.finish();
+  ok('AI 面板游客登入提示', e3.html().includes('登入后可解锁') && e3.html().includes('data-act="goAuth"'));
+  e3.click('goAuth');
+  ok('goAuth 跳登入页', e3.api.S.screen === 'auth' && e3.html().includes('登入 / 注册'));
+  e3.click('authTab', { tab: 'register' });
+  ok('注册 tab 切换出确认框', e3.api.S.authTab === 'register' && e3.html().includes('id="ap2"'));
+  e3.el('au').value = 'bob'; e3.el('ap').value = 'password123'; e3.el('ap2').value = 'password123';
+  e3.click('authSubmit'); await e3.settle();
+  ok('表单注册登入流', e3.api.S.user === 'bob' && e3.api.S.screen === 'me');
+  e3.click('meDelete'); await e3.settle();
+  ok('注销帐号清空云端', e3.api.S.user === null && srv3.users.size === 0 && e3.api.S.screen === 'home');
+
+  console.log('\n==== ' + pass + ' PASS / ' + fail + ' FAIL ====');
+  process.exit(fail ? 1 : 0);
+})().catch(err => { console.error('SUITE ERROR', err); process.exit(1); });

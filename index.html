@@ -3,14 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="description" content="90 题五维度 MBTI 人格测试 · 9 正 9 反平衡计分 · 作答一致性检查 · 中英双语 · 纯本地计分不上传数据 | 90-question five-dimension MBTI test, balanced keying, consistency check, bilingual, fully local scoring">
-<meta property="og:title" content="MBTI 人格测试 · 90 题五维度">
-<meta property="og:description" content="90 题 · 五维度 · 平衡计分 + 一致性检查 · 中英双语 · 本地计分不上传数据。90 questions, five dimensions, balanced keying, bilingual, fully local.">
+<meta name="description" content="多题库 MBTI 人格测试：28 快测 / 48 经典 / 60 标准 / 90 完整 · 平衡计分 · 作答一致性检查 · 中英双语 · 可选帐号云同步与 AI 分析 | Multi-bank MBTI test (28/48/60/90), balanced keying, consistency check, bilingual, optional account sync & AI insights">
+<meta property="og:title" content="MBTI 人格测试 · 多题库 28/48/60/90">
+<meta property="og:description" content="28 快测 / 48 经典 / 60 标准 / 90 完整 · 平衡计分 + 一致性检查 · 中英双语 · 可选帐号云同步 + AI 分析。Multi-bank MBTI: 28/48/60/90 items, balanced keying, bilingual, optional cloud sync & AI.">
 <meta property="og:url" content="https://mbti.zzurvanaes.info/">
 <meta property="og:type" content="website">
 <meta name="theme-color" content="#070c1a">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧭</text></svg>">
-<title>MBTI 人格测试 · 90 题五维度 | MBTI Personality Test</title>
+<title>MBTI 人格测试 · 多题库 28/48/60/90 | MBTI Personality Test</title>
 <style>
 /* ================= 主题变量（科技风 · 深浅色） ================= */
 :root{
@@ -169,6 +169,47 @@ ul.list.blind li::before{content:"▹";color:var(--warn)}
 }
 #toast.show{opacity:1}
 #selftest-out{white-space:pre-wrap;text-align:left;font-family:Consolas,monospace;font-size:12px;color:var(--sub);margin-top:16px}
+/* ================= 第十七轮：题库选择 / 账号 / 个人中心 / AI ================= */
+.banks{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:18px 0 6px;text-align:left}
+.bankcard{
+  background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:14px 16px;
+  cursor:pointer;transition:.2s;color:var(--ink);
+}
+.bankcard:hover{border-color:var(--acc);transform:translateY(-2px)}
+.bankcard.sel{border-color:var(--acc);box-shadow:var(--glow);background:var(--chip)}
+.bankcard .bt{font-weight:700;font-size:15px;display:flex;align-items:center;gap:6px}
+.bankcard .bd{color:var(--sub);font-size:12px;margin-top:5px;line-height:1.6}
+.bankcard .bm{color:var(--sub);font-size:11px;margin-top:6px;font-family:Consolas,monospace}
+.bankcard.sel .bt{color:var(--acc)}
+.authform{max-width:420px;margin:0 auto;text-align:left}
+.authform label{display:block;font-size:13px;color:var(--sub);margin:14px 0 6px}
+.authform input{
+  width:100%;background:var(--panel2);border:1px solid var(--line);border-radius:10px;
+  color:var(--ink);padding:12px 14px;font-size:15px;outline:none;transition:.2s;
+}
+.authform input:focus{border-color:var(--acc);box-shadow:var(--glow)}
+.authform .hint{font-size:11px;color:var(--sub);margin-top:4px}
+.authform .btn{width:100%;margin-top:20px}
+.authtabs{display:flex;gap:8px;justify-content:center;margin-bottom:18px}
+.authtabs .iconbtn.on{border-color:var(--acc);color:var(--acc);box-shadow:var(--glow)}
+.autherr{margin-top:14px;padding:10px 14px;border:1px solid var(--bad);border-radius:10px;color:var(--bad);font-size:13px}
+.megrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}
+.mestat{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:14px;text-align:center}
+.mestat b{display:block;font-family:Consolas,monospace;font-size:24px;color:var(--acc)}
+.mestat span{font-size:12px;color:var(--sub)}
+.merow{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 4px;border-bottom:1px solid var(--line);font-size:13px;flex-wrap:wrap}
+.merow:last-child{border-bottom:none}
+.merow .ht{font-family:Consolas,monospace;font-weight:700;color:var(--acc);font-size:15px}
+.merow .hd{color:var(--sub);font-size:12px}
+.merow .mb{font-size:11px}
+.aipanel .aitext{font-size:14px;line-height:2;white-space:pre-wrap;text-align:left}
+.aipanel .cursor{display:inline-block;width:8px;height:16px;background:var(--acc);animation:blink 1s infinite;vertical-align:-2px}
+@keyframes blink{50%{opacity:0}}
+.aipanel .btn{margin-top:14px}
+@media (max-width:560px){
+  .banks{grid-template-columns:1fr}
+  .megrid{grid-template-columns:1fr 1fr}
+}
 @media (max-width:560px){
   .hero h1{font-size:24px}
   .qcard{font-size:17px;padding:26px 16px}
@@ -317,33 +358,73 @@ const Q = [
 ];
 Q.forEach((q,i)=>{ q.id=i; });
 
-/* ---------- 出题顺序：五维度轮转交错，避免连续同维度 ---------- */
-function questionOrder(){
-  const buckets = DIMS.map((_,d)=>Q.filter(q=>q.d===d).map(q=>q.id));
+/* ---------- 多题库（第十七轮）：从 90 题母库确定性派生，小题库保持 facet 覆盖与正反配对 ----------
+ * quick28   = 4 经典维 × 7（facet 0–2 各取首正+首反一对 + facet 3 单题，方向按维度交替）→ 四字母结果
+ * classic48 = 4 经典维 × 12（6 facet × 首正+首反，6+6 平衡）→ 四字母结果
+ * std60     = 5 维 × 12（同上，含 AT）→ 五维结果
+ * full90    = 5 维 × 18 母库全量（9+9 平衡）
+ * 一致性配对随题库伸缩：28→12 对 / 48→24 对 / 60→30 对 / 90→30 对。 */
+const BANKS=[
+  {id:'quick28',  n:28, dims:[0,1,2,3],   perDim:7, icon:'⚡', mins:3,
+   zh:'28 题快测', en:'28-item Quick', zhDesc:'经典四维度速览 · 约 3 分钟', enDesc:'Classic four dims · ~3 min'},
+  {id:'classic48',n:48, dims:[0,1,2,3],   perDim:12,icon:'🎯', mins:6,
+   zh:'48 题经典', en:'48-item Classic', zhDesc:'经典四维度 · 6+6 平衡计分', enDesc:'Four dims · balanced 6+/6−'},
+  {id:'std60',    n:60, dims:[0,1,2,3,4], perDim:12,icon:'📋', mins:8,
+   zh:'60 题标准', en:'60-item Standard', zhDesc:'五维度标准版 · 6+6 平衡计分', enDesc:'Five dims · balanced 6+/6−'},
+  {id:'full90',   n:90, dims:[0,1,2,3,4], perDim:18,icon:'🔬', mins:15,
+   zh:'90 题完整', en:'90-item Full', zhDesc:'五维度完整版 · 9+9 平衡计分', enDesc:'Five dims · balanced 9+/9−'},
+];
+const getBank=id=>BANKS.find(b=>b.id===id)||BANKS[3];
+function bankItems(bankId){
+  const bank=getBank(bankId), out=[];
+  bank.dims.forEach((d,j)=>{
+    const facets={};
+    Q.filter(q=>q.d===d).forEach(q=>{ (facets[q.f]=facets[q.f]||{pos:[],neg:[]})[q.dir===1?'pos':'neg'].push(q.id); });
+    const keys=Object.keys(facets);
+    let ids=[];
+    if(bank.perDim===18) ids=Q.filter(q=>q.d===d).map(q=>q.id);
+    else if(bank.perDim===12) keys.forEach(k=>{ ids.push(facets[k].pos[0],facets[k].neg[0]); });
+    else{
+      keys.slice(0,3).forEach(k=>{ ids.push(facets[k].pos[0],facets[k].neg[0]); });
+      ids.push(j%2===0?facets[keys[3]].pos[0]:facets[keys[3]].neg[0]);
+    }
+    ids.sort((a,b)=>a-b).forEach(id=>out.push(id));
+  });
+  return out;
+}
+
+/* ---------- 出题顺序：维度轮转交错，避免连续同维度 ---------- */
+function questionOrder(bankId){
+  const bank=getBank(bankId||'full90');
+  const items=bankItems(bank.id);
+  const buckets=bank.dims.map(d=>items.filter(id=>Q[id].d===d));
   const order=[];
-  for(let r=0;r<PER_DIM;r++) for(let d=0;d<DIMS.length;d++) order.push(buckets[d][r]);
+  for(let r=0;r<bank.perDim;r++) for(let b=0;b<buckets.length;b++) order.push(buckets[b][r]);
   return order;
 }
 
-/* ---------- 计分引擎（纯函数，可在 Node 中直测） ---------- */
-function scoreAnswers(answers){
+/* ---------- 计分引擎（纯函数，可在 Node 中直测；bankId 缺省 full90 向后兼容） ---------- */
+function scoreAnswers(answers,bankId){
+  const bank=getBank(bankId||'full90');
+  const items=bankItems(bank.id), maxAbs=bank.perDim*2;
   const dims={};
   let answered=0;
-  for(const dim of DIMS){
-    const qs=Q.filter(q=>q.d===DIMS.indexOf(dim));
+  for(const d of bank.dims){
+    const dim=DIMS[d];
+    const qs=items.filter(id=>Q[id].d===d).map(id=>Q[id]);
     let sum=0, n=0;
     for(const q of qs){
       const a=answers[q.id];
       if(a>=1&&a<=5){ sum+=(a-3)*q.dir; n++; answered++; }
     }
     /* pct = 首字母倾向百分比；未答题按中性计入分母，中途结果不虚高 */
-    const pct=Math.round((sum+MAX_ABS)/(2*MAX_ABS)*1000)/10;
+    const pct=Math.round((sum+maxAbs)/(2*maxAbs)*1000)/10;
     const letter=pct===50?(TIE_NEG[dim.key]?dim.neg:dim.pos):(pct>50?dim.pos:dim.neg);
     dims[dim.key]={sum,pct,letter,weak:Math.abs(pct-50)<WEAK_BAND,answered:n,total:qs.length};
   }
   const core=dims.EI.letter+dims.SN.letter+dims.TF.letter+dims.JP.letter;
-  const identity=dims.AT.letter;
-  return {dims,core,identity,type:core+'-'+identity,answered,total:Q.length,complete:answered===Q.length};
+  const identity=dims.AT?dims.AT.letter:null;
+  return {dims,core,identity,type:identity?core+'-'+identity:core,answered,total:bank.n,complete:answered===bank.n,bank:bank.id,hasAT:!!identity};
 }
 
 /* ---------- 作答效度（纯函数）：一致性指数 + 惯性作答检测 ---------- */
@@ -359,20 +440,23 @@ const CONSIST_PAIRS=(()=>{
   }
   return P;
 })();
-function validity(answers){
+function validity(answers,bankId){
+  const bank=getBank(bankId||'full90');
+  const items=bankItems(bank.id), set=new Set(items);
+  const pairs=CONSIST_PAIRS.filter(p=>set.has(p[0])&&set.has(p[1]));
   let dev=0,used=0;
-  for(const pair of CONSIST_PAIRS){
+  for(const pair of pairs){
     const a=answers[pair[0]],b=answers[pair[1]];
     if(a>=1&&a<=5&&b>=1&&b<=5){ dev+=Math.abs(a+b-6); used++; }
   }
   const cons=used?Math.round((1-dev/(used*4))*100):null;
   const cnt={}; let n=0;
-  Q.forEach(q=>{ const a=answers[q.id]; if(a>=1&&a<=5){ cnt[a]=(cnt[a]||0)+1; n++; } });
+  items.forEach(id=>{ const a=answers[id]; if(a>=1&&a<=5){ cnt[a]=(cnt[a]||0)+1; n++; } });
   const top=n?Math.max.apply(null,Object.keys(cnt).map(k=>cnt[k])):0;
   const topShare=n?Math.round(top/n*100):0;
-  const straight=n>=Q.length/2&&topShare>=80;
+  const straight=n>=bank.n/2&&topShare>=80;
   const level=cons==null?null:(cons>=75?'high':(cons>=50?'mid':'low'));
-  return {pairs:CONSIST_PAIRS.length,used,cons,straight,topShare,level};
+  return {pairs:pairs.length,used,cons,straight,topShare,level};
 }
 
 /* ---------- 引擎自测（?selftest=1 或 Node 直调） ---------- */
@@ -423,6 +507,30 @@ function selfTest(){
   const vBad=validity(contra);
   ok('配对全矛盾 → 一致性 0% low', vBad.cons===0&&vBad.level==='low');
   ok('空作答 → 一致性 null 不误报', validity({}).cons===null&&validity({}).straight===false);
+  /* 多题库（第十七轮）：派生题数/平衡/平局/配对/极值/跨库隔离 */
+  ok('题库配置 4 档（28/48/60/90）', BANKS.length===4&&BANKS.map(b=>b.n).join()==='28,48,60,90');
+  const bi28=bankItems('quick28'),bi48=bankItems('classic48'),bi60=bankItems('std60');
+  ok('派生题数正确且无重复', bi28.length===28&&bi48.length===48&&bi60.length===60&&[bi28,bi48,bi60].every(a=>new Set(a).size===a.length));
+  ok('快测 28 = 4 维 × 7（无 AT）', getBank('quick28').dims.length===4&&[0,1,2,3].every(d=>bi28.filter(id=>Q[id].d===d).length===7));
+  ok('快测总正反 14+14（整体平衡）', bi28.filter(id=>Q[id].dir===1).length===14&&bi28.filter(id=>Q[id].dir===-1).length===14);
+  ok('48/60 每维 6 正 6 反', [['classic48',bi48],['std60',bi60]].every(pair=>getBank(pair[0]).dims.every(d=>{
+    const qs=pair[1].filter(id=>Q[id].d===d);
+    return qs.filter(id=>Q[id].dir===1).length===6&&qs.filter(id=>Q[id].dir===-1).length===6;
+  })));
+  const fillB=(a,v)=>{const o={};a.forEach(id=>o[id]=v);return o;};
+  const extB=(a,hi)=>{const o={};a.forEach(id=>o[id]=(Q[id].dir===1)===hi?5:1);return o;};
+  const s48=scoreAnswers(fillB(bi48,5),'classic48');
+  ok('48 惯性全 5 中和 50% → 平局 INFP（四字母）', s48.type==='INFP'&&['EI','SN','TF','JP'].every(k=>s48.dims[k].pct===50)&&!s48.hasAT);
+  const s60=scoreAnswers(fillB(bi60,5),'std60');
+  ok('60 惯性全 5 中和 50% → INFP-A', s60.type==='INFP-A'&&s60.hasAT);
+  const s28=scoreAnswers(fillB(bi28,5),'quick28');
+  ok('28 惯性全 5 偏差 ≤7.2（4+3 结构上限，57.1/42.9）', ['EI','SN','TF','JP'].every(k=>Math.abs(s28.dims[k].pct-50)<=7.2)&&s28.type.length===4);
+  ok('配对数 28→12 / 48→24 / 60→30', validity({},'quick28').pairs===12&&validity({},'classic48').pairs===24&&validity({},'std60').pairs===30);
+  ok('60 顺向极值 ESTJ-A 100%', scoreAnswers(extB(bi60,true),'std60').type==='ESTJ-A'&&scoreAnswers(extB(bi60,true),'std60').dims.EI.pct===100);
+  ok('48 反向极值 INFP 0%', scoreAnswers(extB(bi48,false),'classic48').type==='INFP'&&scoreAnswers(extB(bi48,false),'classic48').dims.EI.pct===0);
+  ok('full90 出题顺序与母库一致', questionOrder('full90').join()===questionOrder().join()&&questionOrder().length===90);
+  ok('跨题库答案不串扰（60 答案喂 48 只计 48）', scoreAnswers(fillB(bi60,5),'classic48').answered===48);
+  ok('28 方向一致作答一致性 100%（12 对全用）', validity(extB(bi28,true),'quick28').cons===100&&validity(extB(bi28,true),'quick28').used===12);
   return {pass,fail,lines:R};
 }
 
@@ -434,9 +542,9 @@ if(typeof document!=='undefined'){(function(){
 /* ---------- 界面文案（中英） ---------- */
 const UI={
 zh:{
-  title:'MBTI 人格测试', tag:'90 题 · 五维度',
-  heroSub:'四个经典维度 + 第五维身份倾向（-A / -T）。90 道行为情境题，每维 9 正 9 反平衡计分，附作答一致性检查，约 15 分钟。<br>按「平时的我」作答，别按「理想中的我」。',
-  b1:'📝 90 题', b2:'🧭 5 维度', b3:'⏱ ≈15 分钟', b4:'🔒 本地计分', b5:'🧪 标准化 v2',
+  title:'MBTI 人格测试', tag:'多题库 · 五维度',
+  heroSub:'四档题库任选：28 快测 / 48 经典 / 60 标准 / 90 完整。行为情境题 + 平衡计分 + 作答一致性检查；经典四维度 + 第五维身份倾向（-A / -T）。<br>按「平时的我」作答，别按「理想中的我」。',
+  b4:'🔒 本地计分', b5:'🧪 标准化 v2', b6:'📚 多题库',
   instrTitle:'作答须知（标准指导语）',
   instr:[
     '按「平时真实的我」作答，不是理想中的我，也不是工作或社交场合的面具。',
@@ -447,7 +555,7 @@ zh:{
   ],
   upgradeNote:'题库已升级为标准化 v2（平衡计分 + 作答效度检查）。旧版 v1 记录仍保留在浏览器中，但不再参与新版对比。',
   start:'开始测试', resume:'继续作答', viewLast:'查看上次结果',
-  privacy:'所有答案与结果只保存在您的浏览器本地（localStorage），绝不上传服务器。',
+  privacy:'游客模式：答案与结果只保存在您的浏览器本地（localStorage），绝不上传。登入后可选云同步与 AI 解读（仅存本站服务器）。',
   disclaimer:'本测试仅供自我认知与娱乐参考，非科学诊断，请勿据此给自己贴死标签。',
   last:'上次结果', histN:'次历史记录',
   q:'第', qOf:'题 / 共', qUnit:'题',
@@ -456,7 +564,7 @@ zh:{
   unfinished:'还有未作答的题目，已为您跳到第一题未答。',
   kbd:'键盘：1–5 作答 · ←/→ 切换题目',
   yourType:'你的人格类型', identity:'第五维 · 身份倾向',
-  dims:'五维度倾向', weakNote:'≈ 倾向不明显（接近 50%，两种风格你都能自如切换）',
+  dims:'五维度倾向', dims4:'四维度倾向', weakNote:'≈ 倾向不明显（接近 50%，两种风格你都能自如切换）',
   vsPrev:'较上次', traits:'核心特质', strengths:'优势', blinds:'潜在盲点',
   careers:'适合的方向', tip:'相处建议', identitySec:'-A / -T 解读',
   copy:'📋 复制结论', card:'🖼 保存分享卡', retake:'🔄 重新测试',
@@ -468,15 +576,48 @@ zh:{
   consMid:'中 —— 部分题目前后略有出入，结果供参考。',
   consLow:'低 —— 存在较多前后矛盾的作答，建议放松心态、按直觉重测一次。',
   straightWarn:'⚠️ 检测到惯性作答：绝大多数题目选了同一档位，本次结果区分度不足，建议重测。',
-  consNote:'一致性由 30 组同主题正反配对题计算（仅存本地）；恰好 50% 的维度按官方惯例取 I / N / F / P。',
-  footer:'MBTI·90 · 标准化题库 v2 · 单文件纯前端 · 中英双语 · 深浅色主题',
+  consNote:'一致性由 {n} 组同主题正反配对题计算；恰好 50% 的维度按官方惯例取 I / N / F / P。',
+  footer:'MBTI·多题库 · 标准化题库 v2 · 中英双语 · 深浅色主题',
   langBtn:'EN', themeDark:'🌙', themeLight:'☀️',
   ats:{A:'坚定型 Assertive',T:'易虑型 Turbulent'},
+  /* —— 第十七轮：多题库 / 账号 / 个人中心 / AI —— */
+  bankTitle:'选择题库', bankNote:'小题库由 90 题母库确定性派生，保留 facet 覆盖与正反配对；快测精度略低，重要参考建议用标准版或完整版。',
+  switchConfirm:'切换题库将清空当前作答进度（历史记录保留），确定吗？',
+  mins:'分钟', items:'题', dimsN:'维度',
+  login:'登入', register:'注册', authTitle:'登入 / 注册', account:'个人中心',
+  username:'用户名', password:'密码', confirmPw:'确认密码',
+  authLogin:'登入', authRegister:'创建帐号', authSwitchReg:'没有帐号？去注册', authSwitchLogin:'已有帐号？去登入',
+  authOk:'已登入', regOk:'注册成功，已登入', logoutOk:'已登出',
+  uRule:'3–20 位字母 / 数字 / _ / -', pRule:'至少 8 位',
+  err_username:'用户名须为 3–20 位字母 / 数字 / _ / -',
+  err_password:'密码至少 8 位',
+  err_confirm:'两次输入的密码不一致',
+  err_taken:'用户名已被占用',
+  err_badcreds:'用户名或密码错误',
+  err_locked:'失败次数过多，请 15 分钟后再试',
+  err_ratelimit:'注册过于频繁，请稍后再试',
+  err_network:'网络异常，请稍后再试',
+  err_unauthorized:'请先登入',
+  err_quota:'云端记录已满（200 条），请先删除旧记录',
+  err_oldpw:'当前密码错误',
+  meTitle:'个人中心', myResults:'我的测验记录',
+  cloudNote:'记录同步至本站服务器，仅您本人可见；游客模式数据只存浏览器本地。',
+  statsTotal:'累计测验', statsAvgCons:'平均一致性', statsLast:'最近类型', statsByBank:'按题库',
+  viewBtn:'查看', delBtn:'删除', delConfirm:'删除这条记录？（软删除）',
+  changePw:'修改密码', oldPw:'当前密码', newPw:'新密码', pwOk:'密码已修改，其他设备已登出',
+  exportBtn:'📤 导出数据（JSON）', logout:'登出', logoutConfirm:'登出后本机将清空云端记录列表（数据仍保留在服务器），确定登出？',
+  deleteAccount:'注销帐号', deleteAccountConfirm:'将永久删除帐号与全部云端记录，不可恢复！确定注销？',
+  deleted:'已删除', exported:'已导出 JSON',
+  aiTitle:'🤖 AI 深度解读', aiBtn:'✨ 生成 AI 解读', aiLoginHint:'登入后可解锁 AI 个性化解读（基于您的维度百分比、一致性与历史漂移）',
+  aiRunning:'AI 正在分析您的作答…', aiCached:'已为您加载缓存解读', aiUnavailable:'AI 服务暂不可用，请稍后再试',
+  aiCooldown:'生成过于频繁，请 {s} 秒后再试', aiNote:'由本地大模型生成，仅供自我探索参考，非心理诊断。',
+  aiRegen:'🔄 重新生成', merged:'已合并 {n} 条本地记录到云端',
+  guestTag:'游客模式', backHome:'← 返回首页',
 },
 en:{
-  title:'MBTI Personality Test', tag:'90 Questions · 5 Dimensions',
-  heroSub:'Four classic dimensions plus a fifth Identity trait (-A / -T). 90 behavioral items with balanced 9+/9− keying per dimension and a response-consistency check, about 15 minutes.<br>Answer as "the usual you", not "the ideal you".',
-  b1:'📝 90 items', b2:'🧭 5 dims', b3:'⏱ ≈15 min', b4:'🔒 Local scoring', b5:'🧪 Standardized v2',
+  title:'MBTI Personality Test', tag:'Multi-bank · 5 Dimensions',
+  heroSub:'Pick your bank: 28 Quick / 48 Classic / 60 Standard / 90 Full. Behavioral items with balanced keying and a response-consistency check; four classic dimensions plus a fifth Identity trait (-A / -T).<br>Answer as "the usual you", not "the ideal you".',
+  b4:'🔒 Local scoring', b5:'🧪 Standardized v2', b6:'📚 Multi-bank',
   instrTitle:'Before You Start (standard instructions)',
   instr:[
     'Answer as "the real, usual you" — not the ideal you, nor your work or social mask.',
@@ -487,7 +628,7 @@ en:{
   ],
   upgradeNote:'The item bank has been upgraded to standardized v2 (balanced keying + validity checks). Old v1 records stay in your browser but are excluded from v2 comparisons.',
   start:'Start Test', resume:'Resume', viewLast:'View Last Result',
-  privacy:'All answers and results stay in your browser (localStorage). Nothing is uploaded.',
+  privacy:'Guest mode: answers and results stay in your browser (localStorage), never uploaded. Sign in for optional cloud sync and AI insights (stored only on this site).',
   disclaimer:'For self-reflection and entertainment only — not a scientific diagnosis. Do not let four letters define you.',
   last:'Last result', histN:'saved records',
   q:'Q', qOf:'of', qUnit:'',
@@ -496,7 +637,7 @@ en:{
   unfinished:'Some items are unanswered — jumped to the first one.',
   kbd:'Keyboard: 1–5 to answer · ←/→ to navigate',
   yourType:'Your Personality Type', identity:'5th Dimension · Identity',
-  dims:'Five-Dimension Profile', weakNote:'≈ Slight preference (near 50% — you switch between both styles easily)',
+  dims:'Five-Dimension Profile', dims4:'Four-Dimension Profile', weakNote:'≈ Slight preference (near 50% — you switch between both styles easily)',
   vsPrev:'vs last', traits:'Core Traits', strengths:'Strengths', blinds:'Blind Spots',
   careers:'Career Directions', tip:'Relationship Tip', identitySec:'-A / -T Explained',
   copy:'📋 Copy Result', card:'🖼 Save Share Card', retake:'🔄 Retake',
@@ -508,10 +649,43 @@ en:{
   consMid:'Medium — some paired answers diverge; treat the result as indicative.',
   consLow:'Low — many paired answers contradict each other. Consider retaking relaxed, going with your gut.',
   straightWarn:'⚠️ Straight-lining detected: nearly all items got the same rating, so this result lacks differentiation. A retake is recommended.',
-  consNote:'Consistency is computed from 30 same-topic opposite-keyed pairs (local only). Exact 50% ties default to I / N / F / P per official convention.',
-  footer:'MBTI·90 · Standardized bank v2 · Single-file frontend · Bilingual · Dark/Light themes',
+  consNote:'Consistency is computed from {n} same-topic opposite-keyed pairs. Exact 50% ties default to I / N / F / P per official convention.',
+  footer:'MBTI·Multi-bank · Standardized bank v2 · Bilingual · Dark/Light themes',
   langBtn:'中文', themeDark:'🌙', themeLight:'☀️',
   ats:{A:'Assertive',T:'Turbulent'},
+  /* —— Round 17: multi-bank / account / profile / AI —— */
+  bankTitle:'Choose a Bank', bankNote:'Smaller banks are deterministically derived from the 90-item master bank, keeping facet coverage and opposite-keyed pairs. Quick tests are less precise — use Standard or Full for important reference.',
+  switchConfirm:'Switching banks clears current progress (history is kept). Continue?',
+  mins:'min', items:'items', dimsN:'dims',
+  login:'Sign in', register:'Sign up', authTitle:'Sign in / Sign up', account:'My Profile',
+  username:'Username', password:'Password', confirmPw:'Confirm password',
+  authLogin:'Sign in', authRegister:'Create account', authSwitchReg:'No account? Sign up', authSwitchLogin:'Have an account? Sign in',
+  authOk:'Signed in', regOk:'Account created — signed in', logoutOk:'Signed out',
+  uRule:'3–20 chars: letters / digits / _ / -', pRule:'At least 8 characters',
+  err_username:'Username must be 3–20 letters / digits / _ / -',
+  err_password:'Password must be at least 8 characters',
+  err_confirm:'Passwords do not match',
+  err_taken:'Username already taken',
+  err_badcreds:'Wrong username or password',
+  err_locked:'Too many failures — try again in 15 minutes',
+  err_ratelimit:'Too many registrations — try later',
+  err_network:'Network error — please try again',
+  err_unauthorized:'Please sign in first',
+  err_quota:'Cloud history is full (200) — delete older records first',
+  err_oldpw:'Current password is wrong',
+  meTitle:'My Profile', myResults:'My Test Records',
+  cloudNote:'Records sync to this site and are visible only to you. Guest data stays in your browser.',
+  statsTotal:'Total tests', statsAvgCons:'Avg consistency', statsLast:'Latest type', statsByBank:'By bank',
+  viewBtn:'View', delBtn:'Delete', delConfirm:'Delete this record? (soft delete)',
+  changePw:'Change password', oldPw:'Current password', newPw:'New password', pwOk:'Password changed — other devices signed out',
+  exportBtn:'📤 Export data (JSON)', logout:'Sign out', logoutConfirm:'Signing out clears the cloud list on this device (data stays on the server). Continue?',
+  deleteAccount:'Delete account', deleteAccountConfirm:'The account and ALL cloud records will be permanently deleted and cannot be recovered. Continue?',
+  deleted:'Deleted', exported:'JSON exported',
+  aiTitle:'🤖 AI Deep Insight', aiBtn:'✨ Generate AI Insight', aiLoginHint:'Sign in to unlock personalized AI insights (based on your percentages, consistency and drift)',
+  aiRunning:'AI is analyzing your responses…', aiCached:'Loaded cached insight', aiUnavailable:'AI service unavailable — try later',
+  aiCooldown:'Too frequent — retry in {s}s', aiNote:'Generated by a local LLM; for self-reflection only, not a diagnosis.',
+  aiRegen:'🔄 Regenerate', merged:'Merged {n} local records to cloud',
+  guestTag:'Guest mode', backHome:'← Back home',
 }};
 
 /* ---------- 16 型人格详解（中英） ---------- */
@@ -707,8 +881,11 @@ const AT_INFO={
 /* ---------- 状态与持久化（v2 题库换键；旧 v1 数据保留不删，仅提示不参与对比） ---------- */
 const LS='mbti90_v2';
 let HAS_V1=false;
-const ORDER=questionOrder();
-let S={lang:'zh',theme:'dark',answers:{},idx:0,screen:'home',history:[],palette:false};
+let ORDER=questionOrder();
+let S={lang:'zh',theme:'dark',bank:'full90',answers:{},idx:0,screen:'home',history:[],palette:false,user:null,authTab:'login',ai:null};
+/* 服务器能力探针：/api/health 带 accounts/ai 标记才启用账号与 AI；
+ * file:// 或纯静态托管（开源副本）fetch 失败 → 游客模式，页面功能完整可用。 */
+const SERVER={accounts:false,ai:false,probed:false};
 function load(){
   try{ HAS_V1=!!localStorage.getItem('mbti90_v1'); }catch(e){}
   try{
@@ -719,24 +896,129 @@ function load(){
     const u=new URLSearchParams(location.search);
     if(u.get('lang')==='en'||u.get('lang')==='zh') S.lang=u.get('lang');
     if(u.get('theme')==='light'||u.get('theme')==='dark') S.theme=u.get('theme');
+    const b=u.get('bank'); if(b&&BANKS.some(x=>x.id===b)) S.bank=b;
   }catch(e){}
+  if(!BANKS.some(b=>b.id===S.bank)) S.bank='full90';
+  ORDER=questionOrder(S.bank);
   if(!S.answers||typeof S.answers!=='object') S.answers={};
   if(!Array.isArray(S.history)) S.history=[];
   if(!(S.idx>=0&&S.idx<ORDER.length)) S.idx=0;
-  if(!['home','quiz','result'].includes(S.screen)) S.screen='home';
-  if(S.screen==='result'&&!scoreAnswers(S.answers).complete) S.screen='home';
+  if(!['home','quiz','result','auth','me'].includes(S.screen)) S.screen='home';
+  if((S.screen==='auth'||S.screen==='me')&&!SERVER.accounts) S.screen='home';
+  if(S.screen==='result'&&!scoreAnswers(S.answers,S.bank).complete) S.screen='home';
 }
 function save(){ try{ localStorage.setItem(LS,JSON.stringify(S)); }catch(e){} }
+function setBank(id){
+  if(!BANKS.some(b=>b.id===id)||id===S.bank) return;
+  const sc=scoreAnswers(S.answers,S.bank);
+  if(sc.answered>0&&!sc.complete&&!confirm(L('switchConfirm'))) return;
+  S.bank=id; S.answers={}; S.idx=0; S.ai=null; ORDER=questionOrder(id); save(); render();
+}
 const L=k=>UI[S.lang][k];
 const bi=p=>p[S.lang==='zh'?0:1];
 const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const bankDims=()=>getBank(S.bank).dims.map(d=>DIMS[d]);
+const bankName=b=>S.lang==='zh'?b.zh:b.en;
+
+/* ---------- 服务器 API 助手（仅 SERVER.accounts 时调用；游客/file:// 永不触网） ---------- */
+async function api(path,method,body){
+  try{
+    const r=await fetch(path,{method:method||'GET',credentials:'same-origin',
+      headers:body?{'Content-Type':'application/json'}:{},
+      body:body?JSON.stringify(body):undefined});
+    let j=null; try{ j=await r.json(); }catch(e){}
+    return {status:r.status,j:j||{}};
+  }catch(e){ return {status:0,j:{error:'network'}}; }
+}
+function errKey(e){
+  const map={username:'err_username',password:'err_password',confirm:'err_confirm',taken:'err_taken',
+    badcreds:'err_badcreds',locked:'err_locked',ratelimit:'err_ratelimit',network:'err_network',
+    unauthorized:'err_unauthorized',quota_full:'err_quota',oldpw:'err_oldpw'};
+  return map[e]||'err_network';
+}
+async function probeServer(){
+  if(typeof fetch!=='function'||!/^https?:$/.test(location.protocol)) return;
+  const r=await api('/api/health');
+  if(r.status===200&&r.j&&r.j.accounts){
+    SERVER.accounts=true; SERVER.ai=!!r.j.ai; SERVER.probed=true;
+    const me=await api('/api/auth/me');
+    if(me.status===200&&me.j.user){ S.user=me.j.user.username; await pullCloud(); }
+    save(); render();
+  }
+}
+/* 登入后拉取云端记录为本机历史镜像；登出清空（数据仍在服务器） */
+async function pullCloud(){
+  const r=await api('/api/results');
+  if(r.status===200&&Array.isArray(r.j.results)){
+    S.history=r.j.results.map(x=>({id:x.id,t:x.ts,type:x.type,pcts:x.pcts,cons:x.cons,v:x.v,bank:x.bank,ans:x.ans,aiText:x.aiText||null}));
+    save();
+  }
+}
+async function pushResult(entry){
+  if(!S.user) return;
+  if(!entry.id) entry.id='r'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+  return await api('/api/results','POST',entry);
+}
+async function authSubmit(mode,username,password,confirmPw){
+  if(!/^[A-Za-z0-9_-]{3,20}$/.test(username)) return {ok:false,err:'err_username'};
+  if(!password||password.length<8) return {ok:false,err:'err_password'};
+  if(mode==='register'&&password!==confirmPw) return {ok:false,err:'err_confirm'};
+  const r=await api('/api/auth/'+(mode==='register'?'register':'login'),'POST',{username,password});
+  if(r.status!==200) return {ok:false,err:errKey(r.j.error)};
+  const guest=S.history.slice();   /* 游客期本地记录，待合并 */
+  S.user=r.j.user.username; S.screen='me'; S.ai=null;
+  await pullCloud();
+  /* 云端为空且本地有记录 → 合并上云（幂等 id，服务器 upsert） */
+  let merged=0;
+  if(!S.history.length&&guest.length){
+    for(const h of guest.slice(0,200)){ const rr=await pushResult(h); if(rr.status===200) merged++; }
+    await pullCloud();
+  }
+  save(); render();
+  toast(merged?L('merged').replace('{n}',merged):(mode==='register'?L('regOk'):L('authOk')));
+  return {ok:true,merged};
+}
+async function logout(){
+  await api('/api/auth/logout','POST');
+  S.user=null; S.history=[]; S.screen='home'; S.ai=null; save(); render(); toast(L('logoutOk'));
+}
+/* ---------- AI 解读（job 轮询打字机；缓存命中即时返回） ---------- */
+let aiTimer=null;
+async function aiGenerate(force){
+  if(!SERVER.ai||!S.user) return;
+  const sc=scoreAnswers(S.answers,S.bank), v=validity(S.answers,S.bank);
+  const pcts={}; bankDims().forEach(d=>pcts[d.key]=sc.dims[d.key].pct);
+  const hist=S.history.filter(h=>(h.bank||'full90')===S.bank).slice(1,4).map(h=>h.pcts);
+  S.ai={status:'running',text:''}; render();
+  const r=await api('/api/ai','POST',{bank:S.bank,type:sc.type,pcts,cons:v.cons,lang:S.lang,hist,force:!!force});
+  if(r.status===429){ S.ai=null; render(); toast(L('aiCooldown').replace('{s}',r.j.retryAfter||15)); return; }
+  if(r.status!==200){ S.ai=null; render(); toast(r.j.error==='ollama_unavailable'?L('aiUnavailable'):L('err_network')); return; }
+  if(r.j.cached){ S.ai={status:'done',text:r.j.text}; finishAI(); toast(L('aiCached')); return; }
+  const job=r.j.job;
+  const poll=async()=>{
+    const p=await api('/api/ai/job?id='+encodeURIComponent(job));
+    if(p.status!==200){ S.ai=null; render(); toast(L('err_network')); return; }
+    if(p.j.status==='running'){ S.ai={status:'running',text:p.j.text||''}; render(); aiTimer=setTimeout(poll,1200); }
+    else if(p.j.status==='done'){ S.ai={status:'done',text:p.j.text}; finishAI(); }
+    else{ S.ai=null; render(); toast(p.j.error==='ollama_timeout'?L('aiUnavailable'):L('aiUnavailable')); }
+  };
+  aiTimer=setTimeout(poll,900);
+}
+function finishAI(){
+  render();
+  const h=S.history[0];
+  if(h&&S.ai&&S.ai.text){ h.aiText=S.ai.text; save(); if(S.user) pushResult(h); }
+}
 
 /* ---------- 渲染 ---------- */
 const app=document.getElementById('app');
 function topbar(){
+  const acct=SERVER.accounts
+    ?`<button class="iconbtn" data-act="account">👤 ${esc(S.user||L('login'))}</button>`:'';
   return `<div class="topbar">
     <div class="brand"><span class="dot"></span>🧭 ${esc(L('title'))} <span class="chip hot">${esc(L('tag'))}</span></div>
     <div class="topbtns">
+      ${acct}
       <button class="iconbtn" data-act="lang">${esc(L('langBtn'))}</button>
       <button class="iconbtn" data-act="theme">${S.theme==='dark'?L('themeLight'):L('themeDark')}</button>
     </div></div>`;
@@ -744,18 +1026,21 @@ function topbar(){
 function render(){
   document.documentElement.dataset.theme=S.theme;
   document.documentElement.lang=S.lang==='zh'?'zh-CN':'en';
-  document.title=(S.screen==='result'?scoreAnswers(S.answers).type+' · ':'')+L('title')+' · '+L('tag');
+  document.title=(S.screen==='result'?scoreAnswers(S.answers,S.bank).type+' · ':'')+L('title')+' · '+L('tag');
   let html=topbar();
   if(S.screen==='home') html+=renderHome();
   else if(S.screen==='quiz') html+=renderQuiz();
+  else if(S.screen==='auth') html+=renderAuth();
+  else if(S.screen==='me') html+=renderMe();
   else html+=renderResult();
   html+=`<div class="footer">${esc(L('footer'))}<br><a href="https://mbti.zzurvanaes.info/">mbti.zzurvanaes.info</a></div>`;
   app.innerHTML=html;
 }
 function renderHome(){
-  const sc=scoreAnswers(S.answers);
+  const bank=getBank(S.bank);
+  const sc=scoreAnswers(S.answers,S.bank);
   const resumeBtn=(sc.answered>0&&!sc.complete)
-    ?`<button class="btn" data-act="resume">${esc(L('resume'))}（${sc.answered}/90）</button>`:'';
+    ?`<button class="btn" data-act="resume">${esc(L('resume'))}（${sc.answered}/${bank.n}）</button>`:'';
   const startBtn=sc.answered>0&&!sc.complete
     ?`<button class="btn ghost" data-act="start">${esc(L('start'))}</button>`
     :`<button class="btn" data-act="start">${esc(L('start'))}</button>`;
@@ -763,15 +1048,27 @@ function renderHome(){
     ?`<button class="btn ghost" data-act="last">${esc(L('viewLast'))}</button>`:'';
   const last=S.history[0]
     ?`<div class="lastresult">${esc(L('last'))}：<b>${esc(S.history[0].type)}</b> · ${esc(L('histN'))} ${S.history.length}</div>`:'';
+  const bankCards=BANKS.map(b=>`<div class="bankcard${b.id===S.bank?' sel':''}" data-act="bank" data-id="${b.id}" role="button" tabindex="0">
+      <div class="bt">${b.icon} ${esc(bankName(b))}${b.id===S.bank?' ✓':''}</div>
+      <div class="bd">${esc(S.lang==='zh'?b.zhDesc:b.enDesc)}</div>
+      <div class="bm">${b.n} ${esc(L('items'))} · ${b.dims.length} ${esc(L('dimsN'))} · ≈${b.mins} ${esc(L('mins'))}</div>
+    </div>`).join('');
   return `<div class="panel hero anim">
     <h1>${esc(L('title'))}</h1>
     <div class="sub">${L('heroSub')}</div>
     <div class="badges">
-      <span class="chip hot">${esc(L('b1'))}</span><span class="chip hot">${esc(L('b2'))}</span>
-      <span class="chip">${esc(L('b3'))}</span><span class="chip">${esc(L('b4'))}</span>
+      <span class="chip hot">${esc(bank.icon+' '+bankName(bank))}</span>
+      <span class="chip hot">${esc('🧭 '+bank.dims.length+' '+L('dimsN'))}</span>
+      <span class="chip">${esc('⏱ ≈'+bank.mins+' '+L('mins'))}</span>
+      <span class="chip">${esc(L('b4'))}</span>
       <span class="chip hot">${esc(L('b5'))}</span>
+      <span class="chip hot">${esc(L('b6'))}</span>
+      ${S.user?`<span class="chip hot">👤 ${esc(S.user)}</span>`:`<span class="chip">${esc(L('guestTag'))}</span>`}
     </div>
-    <div>${resumeBtn}${startBtn}${lastBtn}</div>
+    <h2 class="sec" style="justify-content:center">${esc(L('bankTitle'))}</h2>
+    <div class="banks">${bankCards}</div>
+    <div class="muted" style="font-size:12px">${esc(L('bankNote'))}</div>
+    <div style="margin-top:16px">${resumeBtn}${startBtn}${lastBtn}</div>
     ${last}
     <div class="instr">
       <b>📋 ${esc(L('instrTitle'))}</b>
@@ -783,19 +1080,20 @@ function renderHome(){
   </div>`;
 }
 function renderQuiz(){
-  const sc=scoreAnswers(S.answers);
+  const bank=getBank(S.bank);
+  const sc=scoreAnswers(S.answers,S.bank);
   const qid=ORDER[S.idx], q=Q[qid];
   const cur=S.answers[qid];
-  const pct=Math.round(sc.answered/90*100);
+  const pct=Math.round(sc.answered/bank.n*100);
   const scale=L('scale');
   const lks=[1,2,3,4,5].map(v=>
     `<button class="lk${cur===v?' sel':''}" data-act="answer" data-v="${v}"><span class="k">${v}</span>${esc(scale[v-1])}</button>`).join('');
   const palette=S.palette?`<div class="palette anim">${ORDER.map((id,i)=>
     `<button class="pd${S.answers[id]!=null?' done':''}${i===S.idx?' cur':''}" data-act="jump" data-i="${i}">${i+1}</button>`).join('')}</div>`:'';
   const finish=sc.complete?`<div class="finishbar anim"><button class="btn" data-act="finish">${esc(L('finish'))}</button></div>`:'';
-  const qLabel=S.lang==='zh'?`${L('q')} <b>${S.idx+1}</b> ${L('qOf')} 90 ${L('qUnit')}`:`${L('q')} <b>${S.idx+1}</b> ${L('qOf')} 90`;
+  const qLabel=S.lang==='zh'?`${L('q')} <b>${S.idx+1}</b> ${L('qOf')} ${bank.n} ${L('qUnit')}`:`${L('q')} <b>${S.idx+1}</b> ${L('qOf')} ${bank.n}`;
   return `<div class="quizhead">
-      <div class="qmeta"><span>${qLabel}</span><span>${sc.answered}/90 · ${pct}%</span></div>
+      <div class="qmeta"><span>${qLabel} <span class="chip hot mb">${esc(bank.icon+' '+bankName(bank))}</span></span><span>${sc.answered}/${bank.n} · ${pct}%</span></div>
       <div class="ptrack"><div class="pfill" style="width:${pct}%"></div></div>
     </div>
     <div class="panel qcard anim" id="qcard">${esc(S.lang==='zh'?q.zh:q.en)}</div>
@@ -829,32 +1127,50 @@ function dimBar(dim,d,prev){
   </div>`;
 }
 function renderResult(){
-  const sc=scoreAnswers(S.answers);
-  const v=validity(S.answers);
-  const t=TYPES[sc.core], prev=S.history[1]||null;
-  const bars=DIMS.map(dim=>dimBar(dim,sc.dims[dim.key],prev)).join('');
+  const bank=getBank(S.bank);
+  const sc=scoreAnswers(S.answers,S.bank);
+  const v=validity(S.answers,S.bank);
+  const t=TYPES[sc.core], prev=S.history.slice(1).find(h=>(h.bank||'full90')===S.bank&&(h.v||2)===BANK_V)||null;
+  const bars=bankDims().map(dim=>dimBar(dim,sc.dims[dim.key],prev)).join('');
   const li=(arr,cls)=>`<ul class="list ${cls||''}">${arr.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`;
-  const at=AT_INFO[sc.identity];
+  const at=sc.hasAT?AT_INFO[sc.identity]:null;
   const hist=S.history.length?S.history.map((h,i)=>{
     const dt=new Date(h.t).toLocaleString(S.lang==='zh'?'zh-CN':'en-US',{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'});
-    const p=DIMS.map(d=>`${d.key} ${h.pcts[d.key]}%`).join(' · ');
-    return `<div class="histrow"><span class="ht">${esc(h.type)}</span><span class="hd">${esc(dt)}${i===0?' ★':''}</span><span class="hp">${esc(p)}</span></div>`;
+    const p=Object.keys(h.pcts).map(k=>`${k} ${h.pcts[k]}%`).join(' · ');
+    const hb=getBank(h.bank||'full90');
+    return `<div class="histrow"><span class="ht">${esc(h.type)}</span><span class="hd">${esc(dt)}${i===0?' ★':''} <span class="chip mb">${esc(hb.icon+' '+bankName(hb))}</span></span><span class="hp">${esc(p)}</span></div>`;
   }).join(''):`<div class="muted">${esc(L('histEmpty'))}</div>`;
+  /* AI 面板：仅服务器声明 ai 能力时展示；游客提示登入 */
+  let aiSec='';
+  if(SERVER.ai){
+    let inner;
+    if(!S.user) inner=`<div class="muted">${esc(L('aiLoginHint'))}</div><button class="btn ghost" data-act="goAuth">👤 ${esc(L('login'))}</button>`;
+    else if(S.ai&&S.ai.status==='running') inner=`<div class="muted">${esc(L('aiRunning'))}</div><div class="aitext">${esc(S.ai.text)}<span class="cursor"></span></div>`;
+    else if(S.ai&&S.ai.status==='done') inner=`<div class="aitext">${esc(S.ai.text)}</div><button class="btn ghost small" data-act="aiRegen">${esc(L('aiRegen'))}</button>`;
+    else{
+      const h0=S.history[0];
+      inner=(h0&&h0.aiText)?`<div class="aitext">${esc(h0.aiText)}</div><button class="btn ghost small" data-act="aiRegen">${esc(L('aiRegen'))}</button>`
+        :`<button class="btn" data-act="ai">${esc(L('aiBtn'))}</button>`;
+    }
+    aiSec=`<h2 class="sec">${esc(L('aiTitle'))}</h2>
+    <div class="panel aipanel">${inner}<div class="muted" style="font-size:12px;margin-top:10px">${esc(L('aiNote'))}</div></div>`;
+  }
   return `<div class="panel typehead anim">
-      <div class="muted">${esc(L('yourType'))}</div>
+      <div class="muted">${esc(L('yourType'))} <span class="chip hot mb">${esc(bank.icon+' '+bankName(bank))}</span></div>
       <div class="typecode">${esc(sc.type)}</div>
       <div class="typenick">${esc(bi(t.nick))}</div>
-      <div class="typeid"><span class="chip hot">${esc(L('identity'))}：${esc(L('ats')[sc.identity])}</span></div>
+      ${sc.hasAT?`<div class="typeid"><span class="chip hot">${esc(L('identity'))}：${esc(L('ats')[sc.identity])}</span></div>`:''}
     </div>
-    <h2 class="sec">${esc(L('dims'))}</h2>
+    <h2 class="sec">${esc(L(sc.hasAT?'dims':'dims4'))}</h2>
     <div class="panel">${bars}</div>
     <h2 class="sec">${esc(L('quality'))}</h2>
     <div class="panel quality">
       <div class="qline"><span>${esc(L('consLabel'))}</span><b>${v.cons==null?'—':v.cons+'%'}</b><span class="chip ${v.level==='low'?'warn':'hot'}">${v.level==='high'?'HIGH':v.level==='mid'?'MID':v.level==='low'?'LOW':'—'}</span></div>
       <div class="muted">${esc(L(v.level==='high'?'consHigh':(v.level==='low'?'consLow':'consMid')))}</div>
       ${v.straight?`<div class="qwarn">${esc(L('straightWarn'))}</div>`:''}
-      <div class="muted" style="font-size:12px">${esc(L('consNote'))}</div>
+      <div class="muted" style="font-size:12px">${esc(L('consNote').replace('{n}',v.pairs))}</div>
     </div>
+    ${aiSec}
     <h2 class="sec">${esc(L('traits'))}</h2>
     <div class="panel trait">${esc(bi(t.trait))}</div>
     <h2 class="sec">${esc(L('strengths'))}</h2>
@@ -865,16 +1181,88 @@ function renderResult(){
     <div class="panel">${bi(t.career).map(c=>`<span class="chip hot">${esc(c)}</span>`).join('')}</div>
     <h2 class="sec">${esc(L('tip'))}</h2>
     <div class="tipbox">💡 ${esc(bi(t.tip))}</div>
-    <h2 class="sec">${esc(L('identitySec'))}</h2>
-    <div class="panel trait">${esc(S.lang==='zh'?at.zh:at.en)}</div>
+    ${at?`<h2 class="sec">${esc(L('identitySec'))}</h2>
+    <div class="panel trait">${esc(S.lang==='zh'?at.zh:at.en)}</div>`:''}
     <div class="actions">
       <button class="btn" data-act="copy">${esc(L('copy'))}</button>
       <button class="btn ghost" data-act="card">${esc(L('card'))}</button>
       <button class="btn ghost" data-act="retake">${esc(L('retake'))}</button>
+      ${S.user?`<button class="btn ghost" data-act="account">👤 ${esc(L('account'))}</button>`:''}
     </div>
     <h2 class="sec">${esc(L('history'))}（${S.history.length}）</h2>
     <div class="panel">${hist}</div>
     <div class="footer">⚠️ ${esc(L('disclaimer'))}</div>`;
+}
+/* ---------- 登入 / 注册页（仅 SERVER.accounts） ---------- */
+function renderAuth(){
+  const reg=S.authTab==='register';
+  return `<div class="panel anim">
+    <h2 class="sec" style="justify-content:center">${esc(L('authTitle'))}</h2>
+    <div class="authtabs">
+      <button class="iconbtn${reg?'':' on'}" data-act="authTab" data-tab="login">${esc(L('authLogin'))}</button>
+      <button class="iconbtn${reg?' on':''}" data-act="authTab" data-tab="register">${esc(L('authRegister'))}</button>
+    </div>
+    <div class="authform">
+      <label>${esc(L('username'))}</label>
+      <input id="au" type="text" maxlength="20" autocomplete="username" placeholder="${esc(L('uRule'))}">
+      <label>${esc(L('password'))}</label>
+      <input id="ap" type="password" maxlength="72" autocomplete="${reg?'new-password':'current-password'}" placeholder="${esc(L('pRule'))}">
+      ${reg?`<label>${esc(L('confirmPw'))}</label>
+      <input id="ap2" type="password" maxlength="72" autocomplete="new-password">`:''}
+      <div id="autherr"></div>
+      <button class="btn" data-act="authSubmit">${esc(reg?L('authRegister'):L('authLogin'))}</button>
+      <div class="muted" style="text-align:center;margin-top:14px">
+        <a href="#" data-act="authTab" data-tab="${reg?'login':'register'}">${esc(reg?L('authSwitchLogin'):L('authSwitchReg'))}</a>
+      </div>
+      <div class="muted" style="font-size:12px;margin-top:14px">🔒 ${esc(L('cloudNote'))}</div>
+    </div>
+    <div style="text-align:center;margin-top:18px"><button class="btn ghost small" data-act="home">${esc(L('backHome'))}</button></div>
+  </div>`;
+}
+/* ---------- 个人中心（云端记录 / 统计 / 帐号管理） ---------- */
+function renderMe(){
+  const hs=S.history;
+  const total=hs.length;
+  const consArr=hs.filter(h=>h.cons!=null).map(h=>h.cons);
+  const avgCons=consArr.length?Math.round(consArr.reduce((a,b)=>a+b,0)/consArr.length):null;
+  const byBank=BANKS.map(b=>({b,n:hs.filter(h=>(h.bank||'full90')===b.id).length})).filter(x=>x.n>0);
+  const rows=hs.length?hs.map(h=>{
+    const dt=new Date(h.t).toLocaleString(S.lang==='zh'?'zh-CN':'en-US',{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'});
+    const hb=getBank(h.bank||'full90');
+    const p=Object.keys(h.pcts).map(k=>`${k} ${h.pcts[k]}%`).join(' · ');
+    return `<div class="merow">
+      <span class="ht">${esc(h.type)}</span>
+      <span class="hd">${esc(dt)} <span class="chip mb">${esc(hb.icon+' '+bankName(hb))}</span>${h.cons!=null?` <span class="chip mb">🎯 ${h.cons}%</span>`:''}${h.aiText?' <span class="chip mb">🤖</span>':''}</span>
+      <span class="hp">${esc(p)}</span>
+      <span><button class="btn ghost small" data-act="meView" data-id="${esc(h.id||'')}">${esc(L('viewBtn'))}</button>
+      <button class="btn ghost small" data-act="meDel" data-id="${esc(h.id||'')}">${esc(L('delBtn'))}</button></span>
+    </div>`;
+  }).join(''):`<div class="muted">${esc(L('histEmpty'))}</div>`;
+  return `<div class="panel anim">
+    <h2 class="sec">👤 ${esc(L('meTitle'))} · ${esc(S.user||'')}</h2>
+    <div class="megrid">
+      <div class="mestat"><b>${total}</b><span>${esc(L('statsTotal'))}</span></div>
+      <div class="mestat"><b>${avgCons==null?'—':avgCons+'%'}</b><span>${esc(L('statsAvgCons'))}</span></div>
+      <div class="mestat"><b>${hs[0]?esc(hs[0].type):'—'}</b><span>${esc(L('statsLast'))}</span></div>
+    </div>
+    ${byBank.length?`<div class="muted">${esc(L('statsByBank'))}：${byBank.map(x=>esc(bankName(x.b))+' ×'+x.n).join(' · ')}</div>`:''}
+    <div class="muted" style="font-size:12px;margin-top:8px">☁️ ${esc(L('cloudNote'))}</div>
+    <h2 class="sec">${esc(L('myResults'))}（${total}）</h2>
+    <div class="panel">${rows}</div>
+    <h2 class="sec">${esc(L('changePw'))}</h2>
+    <div class="panel authform" style="max-width:none">
+      <label>${esc(L('oldPw'))}</label><input id="pwOld" type="password" maxlength="72" autocomplete="current-password">
+      <label>${esc(L('newPw'))}</label><input id="pwNew" type="password" maxlength="72" autocomplete="new-password" placeholder="${esc(L('pRule'))}">
+      <div id="pwerr"></div>
+      <button class="btn ghost" data-act="pwChange">${esc(L('changePw'))}</button>
+    </div>
+    <div class="actions" style="justify-content:flex-start">
+      <button class="btn ghost" data-act="meExport">${esc(L('exportBtn'))}</button>
+      <button class="btn ghost" data-act="logout">${esc(L('logout'))}</button>
+      <button class="btn ghost" data-act="meDelete" style="color:var(--bad)">${esc(L('deleteAccount'))}</button>
+      <button class="btn ghost" data-act="home">${esc(L('backHome'))}</button>
+    </div>
+  </div>`;
 }
 
 /* ---------- 交互动作 ---------- */
@@ -890,36 +1278,41 @@ function answer(v){
   S.answers[qid]=v; save(); render();
   clearTimeout(advTimer);
   advTimer=setTimeout(()=>{
-    const sc=scoreAnswers(S.answers);
+    const sc=scoreAnswers(S.answers,S.bank);
     if(S.idx<ORDER.length-1) go(S.idx+1);
     else if(sc.complete) finish();
     else{ const first=ORDER.findIndex(id=>S.answers[id]==null); if(first>=0){ go(first); toast(L('unfinished')); } }
   },280);
 }
 function finish(){
-  const sc=scoreAnswers(S.answers);
+  const sc=scoreAnswers(S.answers,S.bank);
   if(!sc.complete){
     const first=ORDER.findIndex(id=>S.answers[id]==null);
     if(first>=0){ go(first); toast(L('unfinished')); }
     return;
   }
-  const pcts={}; DIMS.forEach(d=>pcts[d.key]=sc.dims[d.key].pct);
-  S.history.unshift({t:Date.now(),type:sc.type,pcts,cons:validity(S.answers).cons,v:BANK_V,ans:Object.assign({},S.answers)});
+  const pcts={}; bankDims().forEach(d=>pcts[d.key]=sc.dims[d.key].pct);
+  const entry={id:'r'+Date.now().toString(36)+Math.random().toString(36).slice(2,8),
+    t:Date.now(),type:sc.type,pcts,cons:validity(S.answers,S.bank).cons,v:BANK_V,bank:S.bank,ans:Object.assign({},S.answers)};
+  S.history.unshift(entry);
   if(S.history.length>20) S.history.length=20;
+  S.ai=null;
   S.screen='result'; S.palette=false; save(); render(); window.scrollTo(0,0);
+  if(S.user) pushResult(entry);
 }
 function shareText(){
-  const sc=scoreAnswers(S.answers), t=TYPES[sc.core];
-  const v=validity(S.answers);
-  const lines=DIMS.map(d=>{
+  const bank=getBank(S.bank);
+  const sc=scoreAnswers(S.answers,S.bank), t=TYPES[sc.core];
+  const v=validity(S.answers,S.bank);
+  const lines=bankDims().map(d=>{
     const dd=sc.dims[d.key], nm=S.lang==='zh'?d.zh:d.en;
     return `${d.pos} ${nm[0]} ${dd.pct}% ↔ ${d.neg} ${nm[1]} ${Math.round((100-dd.pct)*10)/10}%${dd.weak?' ≈':''}`;
   });
   const consLine=v.cons==null?'':(S.lang==='zh'?`\n作答一致性：${v.cons}%`:`\nResponse consistency: ${v.cons}%`);
-  return (S.lang==='zh'
-    ?`【MBTI 90题·五维度】\n我的类型：${sc.type} · ${bi(t.nick)}\n`
-    :`[MBTI 90-item · 5 dimensions]\nMy type: ${sc.type} · ${bi(t.nick)}\n`)
-    +lines.join('\n')+consLine+'\nhttps://mbti.zzurvanaes.info/';
+  const head=S.lang==='zh'
+    ?`【MBTI ${bankName(bank)}·${bank.dims.length}维度】\n我的类型：${sc.type} · ${bi(t.nick)}\n`
+    :`[MBTI ${bankName(bank)} · ${bank.dims.length} dims]\nMy type: ${sc.type} · ${bi(t.nick)}\n`;
+  return head+lines.join('\n')+consLine+'\nhttps://mbti.zzurvanaes.info/';
 }
 function copyResult(){
   const txt=shareText();
@@ -939,7 +1332,8 @@ function fallbackCopy(txt,done){
 }
 /* ---------- Canvas 分享卡（1080×1080，浏览器内生成） ---------- */
 function saveCard(){
-  const sc=scoreAnswers(S.answers), t=TYPES[sc.core];
+  const bank=getBank(S.bank);
+  const sc=scoreAnswers(S.answers,S.bank), t=TYPES[sc.core];
   const W=1080,H=1080,c=document.createElement('canvas');
   c.width=W;c.height=H;
   const x=c.getContext('2d');
@@ -956,7 +1350,7 @@ function saveCard(){
   glow(160,120,420,'rgba(77,163,255,.22)'); glow(950,900,460,'rgba(124,92,255,.2)');
   /* 顶部标签 */
   x.fillStyle='#8fa1c7'; x.font='600 30px "Segoe UI","Microsoft YaHei",sans-serif'; x.textAlign='center';
-  x.fillText(zh?'MBTI 人格测试 · 90 题五维度':'MBTI PERSONALITY TEST · 90 ITEMS · 5 DIMS',W/2,110);
+  x.fillText(zh?`MBTI 人格测试 · ${bankName(bank)} · ${bank.dims.length} 维度`:`MBTI TEST · ${bankName(bank)} · ${bank.dims.length} DIMS`,W/2,110);
   /* 类型大字 */
   const tg=x.createLinearGradient(240,0,840,0);
   tg.addColorStop(0,'#4da3ff'); tg.addColorStop(1,'#7c5cff');
@@ -965,10 +1359,11 @@ function saveCard(){
   x.fillStyle='#e8eefc'; x.font='700 52px "Segoe UI","Microsoft YaHei",sans-serif';
   x.fillText(bi(t.nick),W/2,380);
   x.fillStyle='#8fa1c7'; x.font='400 28px "Segoe UI","Microsoft YaHei",sans-serif';
-  x.fillText((zh?'身份倾向：':'Identity: ')+(zh?AT_INFO[sc.identity].zh.slice(0,18)+'…':AT_INFO[sc.identity].en.slice(0,42)+'…'),W/2,432);
-  /* 五维度条 */
+  if(sc.hasAT) x.fillText((zh?'身份倾向：':'Identity: ')+(zh?AT_INFO[sc.identity].zh.slice(0,18)+'…':AT_INFO[sc.identity].en.slice(0,42)+'…'),W/2,432);
+  else x.fillText(zh?'经典四维度 · 无 A/T 后缀':'Classic four dimensions · no A/T suffix',W/2,432);
+  /* 维度条（随题库 4 或 5 条） */
   let y=500;
-  for(const d of DIMS){
+  for(const d of bankDims()){
     const dd=sc.dims[d.key], nm=bi(d[zh?'zh':'en']);
     const bx=140,bw=800,bh=26;
     x.font='600 26px "Segoe UI","Microsoft YaHei",sans-serif';
@@ -1010,11 +1405,12 @@ app.addEventListener('click',e=>{
   const act=el.dataset.act;
   if(act==='lang'){ S.lang=S.lang==='zh'?'en':'zh'; save(); render(); }
   else if(act==='theme'){ S.theme=S.theme==='dark'?'light':'dark'; save(); render(); }
-  else if(act==='start'){ S.answers={}; S.idx=0; S.screen='quiz'; S.palette=false; save(); render(); window.scrollTo(0,0); }
+  else if(act==='bank'){ setBank(el.dataset.id); }
+  else if(act==='start'){ S.answers={}; S.idx=0; S.ai=null; S.screen='quiz'; S.palette=false; save(); render(); window.scrollTo(0,0); }
   else if(act==='resume'){ S.screen='quiz'; const first=ORDER.findIndex(id=>S.answers[id]==null); if(first>=0)S.idx=first; save(); render(); }
   else if(act==='last'){ const h=S.history[0];
-      if(h&&h.ans){ S.answers=Object.assign({},h.ans); S.screen='result'; save(); render(); window.scrollTo(0,0); }
-      else if(scoreAnswers(S.answers).complete){ S.screen='result'; save(); render(); }
+      if(h&&h.ans){ S.bank=getBank(h.bank||'full90').id; ORDER=questionOrder(S.bank); S.answers=Object.assign({},h.ans); S.ai=h.aiText?{status:'done',text:h.aiText}:null; S.screen='result'; save(); render(); window.scrollTo(0,0); }
+      else if(scoreAnswers(S.answers,S.bank).complete){ S.screen='result'; save(); render(); }
     }
   else if(act==='answer'){ answer(parseInt(el.dataset.v,10)); }
   else if(act==='prev'){ clearTimeout(advTimer); go(S.idx-1); }
@@ -1024,7 +1420,53 @@ app.addEventListener('click',e=>{
   else if(act==='finish'){ clearTimeout(advTimer); finish(); }
   else if(act==='copy'){ copyResult(); }
   else if(act==='card'){ saveCard(); }
-  else if(act==='retake'){ if(confirm(L('retakeConfirm'))){ S.answers={}; S.idx=0; S.screen='quiz'; S.palette=false; save(); render(); window.scrollTo(0,0); } }
+  else if(act==='retake'){ if(confirm(L('retakeConfirm'))){ S.answers={}; S.idx=0; S.ai=null; S.screen='quiz'; S.palette=false; save(); render(); window.scrollTo(0,0); } }
+  else if(act==='account'){ S.screen=S.user?'me':'auth'; S.authErr=null; save(); render(); window.scrollTo(0,0); }
+  else if(act==='home'){ S.screen='home'; save(); render(); window.scrollTo(0,0); }
+  else if(act==='authTab'){ S.authTab=el.dataset.tab==='register'?'register':'login'; S.authErr=null; render(); }
+  else if(act==='authSubmit'){
+    const gv=id=>{const el2=document.getElementById(id);return el2?String(el2.value||'').trim():'';};
+    authSubmit(S.authTab,gv('au'),document.getElementById('ap')?document.getElementById('ap').value:'',gv('ap2'));
+  }
+  else if(act==='goAuth'){ S.screen='auth'; S.authTab='login'; S.authErr=null; save(); render(); window.scrollTo(0,0); }
+  else if(act==='meView'){
+    const h=S.history.find(x=>x.id===el.dataset.id); if(!h||!h.ans) return;
+    S.bank=getBank(h.bank||'full90').id; ORDER=questionOrder(S.bank);
+    S.answers=Object.assign({},h.ans); S.ai=h.aiText?{status:'done',text:h.aiText}:null;
+    S.screen='result'; save(); render(); window.scrollTo(0,0);
+  }
+  else if(act==='meDel'){
+    if(!confirm(L('delConfirm'))) return;
+    const id=el.dataset.id;
+    (async()=>{ if(S.user&&id){ const r=await api('/api/results/'+encodeURIComponent(id),'DELETE'); if(r.status!==200){ toast(L(errKey(r.j&&r.j.error))); return; } }
+      S.history=S.history.filter(x=>x.id!==id); save(); render(); })();
+  }
+  else if(act==='pwChange'){
+    const gv=id=>{const el2=document.getElementById(id);return el2?el2.value:'';};
+    (async()=>{
+      const np=gv('pwNew');
+      if(!(np.length>=8&&np.length<=72)){ const pe=document.getElementById('pwerr'); if(pe)pe.innerHTML=`<div class="autherr">${esc(L('err_password'))}</div>`; return; }
+      const r=await api('/api/auth/password','POST',{old:gv('pwOld'),pw:np});
+      if(r.status!==200){ const pe=document.getElementById('pwerr'); if(pe)pe.innerHTML=`<div class="autherr">${esc(L(errKey(r.j&&r.j.error)))}</div>`; return; }
+      toast(L('pwOk')); render();
+    })();
+  }
+  else if(act==='meExport'){
+    try{
+      const blob=new Blob([JSON.stringify({site:'mbti',user:S.user,exported:new Date().toISOString(),results:S.history},null,2)],{type:'application/json'});
+      const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='mbti-results.json'; a.click();
+      setTimeout(()=>URL.revokeObjectURL(a.href),4000); toast(L('exported'));
+    }catch(e){ toast(L('copyFail')); }
+  }
+  else if(act==='logout'){ if(confirm(L('logoutConfirm'))) logout(); }
+  else if(act==='meDelete'){
+    if(!confirm(L('deleteAccountConfirm'))) return;
+    (async()=>{ const r=await api('/api/auth/account','DELETE');
+      if(r.status!==200){ toast(L(errKey(r.j&&r.j.error))); return; }
+      S.user=null; S.history=[]; S.ai=null; S.screen='home'; save(); render(); toast(L('deleted')); })();
+  }
+  else if(act==='ai'){ aiGenerate(); }
+  else if(act==='aiRegen'){ aiGenerate(true); }
 });
 document.addEventListener('keydown',e=>{
   if(S.screen!=='quiz') return;
@@ -1044,13 +1486,14 @@ if(/[?&]selftest=1/.test(location.search)){
   document.title='SELFTEST '+(r.fail?'FAIL':'PASS')+' '+r.pass+'/'+(r.pass+r.fail);
 }else{
   render();
+  probeServer();
 }
-/* 无头测试钩子 */
-window.__mbti={S,save,render,answer,go,finish,scoreAnswers,questionOrder,selfTest,shareText,validity,ORDER,Q,DIMS,TYPES,CONSIST_PAIRS,BANK_V};
+/* 无头测试钩子（ORDER 会随题库重建，用 getter 保持新鲜） */
+window.__mbti={S,SERVER,save,render,answer,go,finish,scoreAnswers,questionOrder,selfTest,shareText,validity,get ORDER(){return ORDER;},Q,DIMS,TYPES,CONSIST_PAIRS,BANK_V,BANKS,bankItems,getBank,setBank,authSubmit,logout,pullCloud,pushResult,aiGenerate,probeServer,api};
 })();}
 /* Node 直测出口（无头测试/部署验证用） */
 if(typeof module!=='undefined'&&module.exports){
-  module.exports={DIMS,Q,PER_DIM,MAX_ABS,WEAK_BAND,BANK_V,TIE_NEG,CONSIST_PAIRS,questionOrder,scoreAnswers,validity,selfTest};
+  module.exports={DIMS,Q,PER_DIM,MAX_ABS,WEAK_BAND,BANK_V,TIE_NEG,CONSIST_PAIRS,BANKS,bankItems,getBank,questionOrder,scoreAnswers,validity,selfTest};
 }
 </script>
 </body>
